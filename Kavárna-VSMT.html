@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kavárna VSMT • Pokoj 132</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            creamDark: '#F1EAE0',
+            espresso: '#2C1E16',
+            espressoLight: '#463125',
+            caramel: '#C87D4B',
+            caramelDark: '#B06838',
+            borderSoft: '#E6DDD0',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2C1E16;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6C9B8;
+      border-radius: 999px;
+    }
+    .pin-box:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(200, 125, 75, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-caramel/20 selection:text-espresso">
+
+  <!-- =========================================================
+       HLAVIČKA A NAVIGACE
+       ========================================================= -->
+  <header class="bg-espresso text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-xl mx-auto px-4 pt-4 pb-3.5">
+      <div class="flex items-center justify-between gap-3 mb-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-caramel flex items-center justify-center text-2xl shadow-md shrink-0" aria-hidden="true">
+            ☕
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+              Kavárna VSMT • Pokoj 132
+            </h1>
+            <p class="text-xs sm:text-sm text-[#DFD2C3] font-medium">
+              Čerstvá káva až ke dveřím
+            </p>
+          </div>
+        </div>
+
+        <!-- Indikátor online synchronizace -->
+        <div id="syncStatusPill" class="flex items-center gap-1.5 bg-espressoLight/90 border border-white/10 px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#DFD2C3]">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="syncLabel">Připojování…</span>
+        </div>
+      </div>
+
+      <!-- Dvě hlavní záložky -->
+      <nav class="grid grid-cols-2 bg-espressoLight p-1 rounded-2xl gap-1" aria-label="Hlavní navigace">
+        <button
+          type="button"
+          id="tabOrderBtn"
+          class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-caramel text-white shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Objednat kávu</span>
+        </button>
+        <button
+          type="button"
+          id="tabBaristaBtn"
+          class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-[#E6DDD0] hover:text-white flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span id="navLockIcon">🔒</span>
+          <span>Barista přehled</span>
+          <span id="navActiveBadge" class="hidden bg-caramel text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HLAVNÍ OBSAH
+       ========================================================= -->
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 py-5 pb-14">
+
+    <!-- =======================================================
+         ZÁLOŽKA 1: OBJEDNAT KÁVU (VEŘEJNÁ)
+         ======================================================= -->
+    <section id="viewOrderSection">
+      <!-- Karta formuláře -->
+      <div id="orderFormCard" class="bg-white border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm">
+        <div class="mb-5">
+          <h2 class="text-xl font-extrabold text-espresso">Nová objednávka</h2>
+          <p class="text-sm text-[#6E584B] mt-0.5">Vyplň údaje a naklikej si nápoje přesně podle chuti.</p>
+        </div>
+
+        <form id="orderForm" novalidate class="space-y-5">
+          <!-- Jméno a Pokoj -->
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3.5">
+            <div class="sm:col-span-3">
+              <label for="inputName" class="block text-sm font-bold text-espresso mb-1.5">
+                Jméno / Přezdívka <span class="text-caramel">*</span>
+              </label>
+              <input
+                type="text"
+                id="inputName"
+                placeholder="Např. Marek"
+                required
+                class="w-full px-4 py-3 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-semibold placeholder:text-[#9D897B] focus:outline-none focus:border-caramel focus:bg-white transition"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="inputRoom" class="block text-sm font-bold text-espresso mb-1.5">
+                Číslo pokoje <span class="text-caramel">*</span>
+              </label>
+              <input
+                type="text"
+                id="inputRoom"
+                inputmode="numeric"
+                placeholder="Např. 132"
+                required
+                class="w-full px-4 py-3 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-semibold placeholder:text-[#9D897B] focus:outline-none focus:border-caramel focus:bg-white transition"
+              />
+            </div>
+          </div>
+
+          <!-- Čas doručení + rychlé předvolby -->
+          <div>
+            <label for="inputTime" class="block text-sm font-bold text-espresso mb-1.5">
+              Čas doručení <span class="text-caramel">*</span>
+            </label>
+
+            <div class="flex flex-wrap gap-2 mb-2.5">
+              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="05:50">
+                05:50
+              </button>
+              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-caramel bg-caramel text-white transition cursor-pointer" data-time="06:00">
+                06:00
+              </button>
+              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="06:15">
+                06:15
+              </button>
+              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="06:25">
+                06:25
+              </button>
+              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="14:30" data-label="Po škole">
+                Po škole
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <input
+                type="time"
+                id="inputTime"
+                value="06:00"
+                required
+                class="w-40 px-4 py-2.5 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-bold focus:outline-none focus:border-caramel focus:bg-white transition"
+              />
+              <span id="timeHintText" class="text-xs font-semibold text-[#6E584B]">
+                Ranní rozvoz
+              </span>
+            </div>
+          </div>
+
+          <!-- Výběr nápojů (4 přehledné karty s nezávislým počítadlem) -->
+          <div>
+            <div class="mb-2.5">
+              <label class="block text-sm font-bold text-espresso">
+                Výběr nápojů <span class="text-caramel">*</span>
+              </label>
+              <p class="text-xs text-[#6E584B] mt-0.5">
+                Všechny ceny jsou včetně kelímku a dovozu až na pokoj.
+              </p>
+            </div>
+
+            <div id="drinksCardsContainer" class="space-y-3">
+              <!-- 1. Latte -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="latte"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Latte</span>
+                    <span id="badge-latte" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Jemné mléčné espresso s bohatou pěnou</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    40 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="latte"
+                    aria-label="Odebrat Latte"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-latte" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="latte"
+                    aria-label="Přidat Latte"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 2. Flat white -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="flat-white"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Flat white</span>
+                    <span id="badge-flat-white" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Intenzivní dvojité espresso se sametovým mlékem</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    40 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="flat-white"
+                    aria-label="Odebrat Flat white"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-flat-white" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="flat-white"
+                    aria-label="Přidat Flat white"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 3. KitKat -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="kitkat"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">KitKat</span>
+                    <span id="badge-kitkat" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Horký čokoládovo-oplatkový speciál</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    50 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="kitkat"
+                    aria-label="Odebrat KitKat"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-kitkat" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="kitkat"
+                    aria-label="Přidat KitKat"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 4. Nesquik -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="nesquik"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Nesquik</span>
+                    <span id="badge-nesquik" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Sladké horké kakao pro pohodové ráno</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    50 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="nesquik"
+                    aria-label="Odebrat Nesquik"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-nesquik" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="nesquik"
+                    aria-label="Přidat Nesquik"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Živý souhrn objednávky pod výběrem -->
+          <div id="liveSummaryBox" class="rounded-2xl border-2 border-borderSoft bg-cream p-4 transition-colors">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-[#6E584B] mb-2">
+              Souhrn objednávky
+            </div>
+            <div id="liveSummaryEmpty" class="text-sm text-[#8A7568] italic">
+              Zatím nemáš vybraný žádný nápoj. Klikni na + u zvolené kávy.
+            </div>
+            <div id="liveSummaryFilled" class="hidden">
+              <div id="liveSummaryItems" class="space-y-1.5 pb-3 mb-3 border-b border-dashed border-borderSoft text-sm font-semibold text-espresso"></div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="liveSummaryCount" class="text-xs sm:text-sm font-bold text-[#6E584B]">Celkem: 0 ks</span>
+                <span id="liveSummaryTotal" class="text-base sm:text-lg font-black text-espresso">Celkem: 0 Kč</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Poznámka k objednávce -->
+          <div>
+            <label for="inputNote" class="block text-sm font-bold text-espresso mb-1.5">
+              Poznámka k objednávce <span class="font-normal text-[#6E584B]">(volitelné)</span>
+            </label>
+            <input
+              type="text"
+              id="inputNote"
+              placeholder="Bez cukru, navíc mléko, zaklepat potichu…"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-medium placeholder:text-[#9D897B] focus:outline-none focus:border-caramel focus:bg-white transition"
+            />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" class="note-quick-chip px-2.5 py-1 rounded-lg bg-cream border border-borderSoft text-xs font-semibold text-espresso hover:bg-creamDark transition cursor-pointer" data-note="bez cukru">+ bez cukru</button>
+              <button type="button" class="note-quick-chip px-2.5 py-1 rounded-lg bg-cream border border-borderSoft text-xs font-semibold text-espresso hover:bg-creamDark transition cursor-pointer" data-note="1× cukr">+ 1× cukr</button>
+              <button type="button" class="note-quick-chip px-2.5 py-1 rounded-lg bg-cream border border-borderSoft text-xs font-semibold text-espresso hover:bg-creamDark transition cursor-pointer" data-note="navíc mléko">+ navíc mléko</button>
+              <button type="button" class="note-quick-chip px-2.5 py-1 rounded-lg bg-cream border border-borderSoft text-xs font-semibold text-espresso hover:bg-creamDark transition cursor-pointer" data-note="zaklepat potichu">+ zaklepat potichu</button>
+            </div>
+          </div>
+
+          <!-- Chybová hláška -->
+          <div id="formErrorBox" class="hidden rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-bold text-red-700"></div>
+
+          <!-- Odesílací tlačítko -->
+          <button
+            type="submit"
+            id="submitOrderBtn"
+            disabled
+            class="w-full py-4 px-5 rounded-2xl bg-espresso text-white text-base font-extrabold shadow-md hover:bg-espressoLight active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none transition cursor-pointer"
+          >
+            Odeslat objednávku (0 Kč)
+          </button>
+        </form>
+      </div>
+
+      <!-- Potvrzení po odeslání objednávky -->
+      <div id="orderSuccessCard" class="hidden bg-white border-2 border-emerald-200 rounded-3xl p-6 shadow-sm text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-3xl font-black flex items-center justify-center mx-auto mb-3">
+          ✓
+        </div>
+        <h2 class="text-2xl font-black text-emerald-800">Objednávka přijata!</h2>
+        <p class="text-sm text-[#6E584B] mt-1">
+          Objednávka se právě objevila baristům na pokoji 132.
+        </p>
+
+        <div id="receiptBox" class="bg-cream border border-borderSoft rounded-2xl p-4 my-5 text-left space-y-2 text-sm"></div>
+
+        <button
+          type="button"
+          id="newOrderResetBtn"
+          class="w-full py-3.5 px-5 rounded-2xl bg-caramel hover:bg-caramelDark text-white font-extrabold text-base shadow-sm transition cursor-pointer"
+        >
+          + Zadat další objednávku
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ZÁLOŽKA 2: BARISTA PŘEHLED (CHRÁNĚNÁ PINEM 1368)
+         ======================================================= -->
+    <section id="viewBaristaSection" class="hidden">
+
+      <!-- 1. Obrazovka pro zadání 4místného PINu (4 samostatná políčka) -->
+      <div id="pinScreenCard" class="bg-white border border-borderSoft rounded-3xl p-6 sm:p-8 shadow-sm text-center">
+        <div class="w-14 h-14 rounded-2xl bg-cream border border-borderSoft text-2xl flex items-center justify-center mx-auto mb-3">
+          🔐
+        </div>
+        <h2 class="text-xl font-extrabold text-espresso">Barista přehled</h2>
+        <p class="text-sm text-[#6E584B] mt-1 mb-6">
+          Zadejte 4místný přístupový PIN
+        </p>
+
+        <div id="pinInputsRow" class="flex items-center justify-center gap-3 mb-4">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="První číslice PINu" class="pin-box w-14 h-16 text-center text-2xl font-black rounded-2xl border-2 border-borderSoft bg-cream text-espresso focus:outline-none focus:border-caramel focus:bg-white transition" />
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Druhá číslice PINu" class="pin-box w-14 h-16 text-center text-2xl font-black rounded-2xl border-2 border-borderSoft bg-cream text-espresso focus:outline-none focus:border-caramel focus:bg-white transition" />
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Třetí číslice PINu" class="pin-box w-14 h-16 text-center text-2xl font-black rounded-2xl border-2 border-borderSoft bg-cream text-espresso focus:outline-none focus:border-caramel focus:bg-white transition" />
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Čtvrtá číslice PINu" class="pin-box w-14 h-16 text-center text-2xl font-black rounded-2xl border-2 border-borderSoft bg-cream text-espresso focus:outline-none focus:border-caramel focus:bg-white transition" />
+        </div>
+
+        <p id="pinWrongMsg" class="hidden text-sm font-bold text-red-600 mb-3">
+          Nesprávný PIN, zkuste to znovu.
+        </p>
+
+        <button
+          type="button"
+          id="pinClearBtn"
+          class="text-xs font-bold text-[#6E584B] hover:text-espresso underline cursor-pointer"
+        >
+          Vymazat políčka
+        </button>
+      </div>
+
+      <!-- 2. Odemčený Barista Dashboard -->
+      <div id="baristaDashboard" class="hidden space-y-4">
+
+        <!-- Nástrojová lišta -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            id="copyToClipboardBtn"
+            class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-white border border-borderSoft hover:bg-creamDark text-espresso text-xs sm:text-sm font-bold shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+          >
+            <span>📋</span>
+            <span>Kopírovat souhrn do schránky</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="deleteCompletedBtn"
+              class="px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              🧹 Smazat vyřízené
+            </button>
+            <button
+              type="button"
+              id="lockBaristaBtn"
+              title="Zamknout přehled"
+              class="px-3 py-2.5 rounded-xl bg-white border border-borderSoft hover:bg-creamDark text-espresso text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              🔒
+            </button>
+          </div>
+        </div>
+
+        <!-- Horní souhrnné karty -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Nevyřízené kávy</div>
+            <div id="statPendingCups" class="text-xl sm:text-2xl font-black text-espresso mt-0.5">0 ks</div>
+          </div>
+          <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Tržba celkem</div>
+            <div id="statTotalRevenue" class="text-xl sm:text-2xl font-black text-caramel mt-0.5">0 Kč</div>
+          </div>
+          <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Objednávky</div>
+            <div id="statOrderCount" class="text-xl sm:text-2xl font-black text-espresso mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Souhrn výroby (Co uvařit celkem z aktivních objednávek) -->
+        <div class="bg-espresso text-white rounded-3xl p-4 sm:p-5 shadow-md">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-caramel">
+              ☕ Souhrn výroby (Co uvařit celkem)
+            </span>
+            <span id="brewActiveLabel" class="text-xs text-[#DFD2C3]">Aktivní objednávky</span>
+          </div>
+          <div id="brewBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Vyplní JS -->
+          </div>
+        </div>
+
+        <!-- Filtry a hlavička seznamu -->
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <h3 class="text-sm font-extrabold text-espresso">
+            Objednávky dle času doručení
+          </h3>
+
+          <div class="inline-flex bg-creamDark p-1 rounded-xl border border-borderSoft">
+            <button
+              type="button"
+              id="filterPendingBtn"
+              class="px-3 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer"
+            >
+              Nevyřízené
+            </button>
+            <button
+              type="button"
+              id="filterAllBtn"
+              class="px-3 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer"
+            >
+              Všechny
+            </button>
+          </div>
+        </div>
+
+        <!-- Chronologický seznam objednávek -->
+        <div id="ordersListContainer" class="space-y-3">
+          <div class="bg-white border border-dashed border-borderSoft rounded-3xl p-8 text-center text-sm text-[#6E584B]">
+            Načítám objednávky…
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Vlastní modální potvrzovací dialog (místo window.confirm) -->
+  <div id="confirmModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-borderSoft rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 id="confirmModalTitle" class="text-lg font-extrabold text-espresso">Potvrdit akci</h3>
+      <p id="confirmModalBody" class="text-sm text-[#6E584B] mt-1.5 mb-5">Opravdu chcete pokračovat?</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          id="confirmModalCancel"
+          class="px-4 py-2.5 rounded-xl border border-borderSoft bg-cream text-espresso text-sm font-bold hover:bg-creamDark cursor-pointer"
+        >
+          Zrušit
+        </button>
+        <button
+          type="button"
+          id="confirmModalOk"
+          class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 cursor-pointer"
+        >
+          Ano, smazat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast oznámení -->
+  <div id="toastNotification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-espresso text-white px-4 py-3 rounded-2xl text-sm font-bold shadow-xl whitespace-nowrap"></div>
+
+  <!-- =========================================================
+       FIREBASE FIRESTORE & APLIKAČNÍ LOGIKA
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- KONFIGURACE MENU A PINU ---
+    const BARISTA_PIN = '1368';
+    const MENU = [
+      { id: 'latte', name: 'Latte', price: 40 },
+      { id: 'flat-white', name: 'Flat white', price: 40 },
+      { id: 'kitkat', name: 'KitKat', price: 50 },
+      { id: 'nesquik', name: 'Nesquik', price: 50 }
+    ];
+
+    // --- STAV APLIKACE ---
+    const cart = {
+      'latte': 0,
+      'flat-white': 0,
+      'kitkat': 0,
+      'nesquik': 0
+    };
+
+    let allOrders = [];
+    let isBaristaUnlocked = false;
+    let currentFilter = 'pending'; // 'pending' | 'all'
+    let currentUser = null;
+    let ordersCollectionRef = null;
+    let unsubscribeSnapshot = null;
+
+    // --- INICIALIZACE FIREBASE ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kavarna-vsmt-pokoj-132';
+    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+
+    const syncDot = document.getElementById('syncDot');
+    const syncLabel = document.getElementById('syncLabel');
+
+    function setSyncState(state, text) {
+      syncLabel.textContent = text;
+      syncDot.className = 'w-2 h-2 rounded-full ' + (
+        state === 'online' ? 'bg-emerald-400' :
+        state === 'error' ? 'bg-red-400' :
+        'bg-amber-400 animate-pulse'
+      );
+    }
+
+    async function initFirebase() {
+      if (!rawFirebaseConfig) {
+        setSyncState('error', 'Chybí konfigurace');
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(rawFirebaseConfig);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Povinná struktura cesty pro sdílená data v prostředí
+        ordersCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+
+        // Autentizace před jakýmkoli dotazem do Firestore
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            setSyncState('online', 'Online • Sdíleno');
+            startRealtimeListener();
+          }
+        });
+      } catch (err) {
+        console.error('Chyba inicializace Firebase:', err);
+        setSyncState('error', 'Chyba připojení');
+        showToast('Nepodařilo se připojit k databázi.');
+      }
+    }
+
+    function startRealtimeListener() {
+      if (!ordersCollectionRef || !currentUser) return;
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+      // Jednoduchý dotaz bez složitého orderBy (řazení probíhá v JS paměti)
+      unsubscribeSnapshot = onSnapshot(
+        ordersCollectionRef,
+        (snapshot) => {
+          const loaded = [];
+          snapshot.forEach((docSnap) => {
+            loaded.push({
+              id: docSnap.id,
+              ...docSnap.data()
+            });
+          });
+          allOrders = loaded;
+          updateNavBadge();
+          if (isBaristaUnlocked) {
+            renderBaristaDashboard();
+          }
+        },
+        (error) => {
+          console.error('Chyba onSnapshot:', error);
+          setSyncState('error', 'Chyba synchronizace');
+        }
+      );
+    }
+
+    // --- NAVIGACE MEZI ZÁLOŽKAMI ---
+    const tabOrderBtn = document.getElementById('tabOrderBtn');
+    const tabBaristaBtn = document.getElementById('tabBaristaBtn');
+    const viewOrderSection = document.getElementById('viewOrderSection');
+    const viewBaristaSection = document.getElementById('viewBaristaSection');
+    const navLockIcon = document.getElementById('navLockIcon');
+    const navActiveBadge = document.getElementById('navActiveBadge');
+
+    function activateOrderTab() {
+      tabOrderBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-caramel text-white shadow-sm flex items-center justify-center gap-2 cursor-pointer';
+      tabBaristaBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-[#E6DDD0] hover:text-white flex items-center justify-center gap-2 cursor-pointer';
+      viewOrderSection.classList.remove('hidden');
+      viewBaristaSection.classList.add('hidden');
+    }
+
+    function activateBaristaTab() {
+      tabBaristaBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-caramel text-white shadow-sm flex items-center justify-center gap-2 cursor-pointer';
+      tabOrderBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all text-[#E6DDD0] hover:text-white flex items-center justify-center gap-2 cursor-pointer';
+      viewOrderSection.classList.add('hidden');
+      viewBaristaSection.classList.remove('hidden');
+
+      const pinScreenCard = document.getElementById('pinScreenCard');
+      const baristaDashboard = document.getElementById('baristaDashboard');
+
+      if (isBaristaUnlocked) {
+        pinScreenCard.classList.add('hidden');
+        baristaDashboard.classList.remove('hidden');
+        renderBaristaDashboard();
+      } else {
+        baristaDashboard.classList.add('hidden');
+        pinScreenCard.classList.remove('hidden');
+        clearPinBoxes(true);
+      }
+    }
+
+    tabOrderBtn.addEventListener('click', activateOrderTab);
+    tabBaristaBtn.addEventListener('click', activateBaristaTab);
+
+    function updateNavBadge() {
+      const pendingCups = allOrders
+        .filter((o) => !o.done)
+        .reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
+
+      if (pendingCups > 0) {
+        navActiveBadge.textContent = pendingCups;
+        navActiveBadge.classList.remove('hidden');
+      } else {
+        navActiveBadge.classList.add('hidden');
+      }
+    }
+
+    // --- LOGIKA ZÁLOŽKY "OBJEDNAT KÁVU" ---
+    const inputName = document.getElementById('inputName');
+    const inputRoom = document.getElementById('inputRoom');
+    const inputTime = document.getElementById('inputTime');
+    const inputNote = document.getElementById('inputNote');
+    const timeHintText = document.getElementById('timeHintText');
+    const submitOrderBtn = document.getElementById('submitOrderBtn');
+    const formErrorBox = document.getElementById('formErrorBox');
+
+    const timePresetButtons = document.querySelectorAll('.time-preset-btn');
+
+    function syncTimePresets(timeVal, customLabel = null) {
+      timePresetButtons.forEach((btn) => {
+        const isMatch = btn.dataset.time === timeVal;
+        if (isMatch) {
+          btn.className = 'time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-caramel bg-caramel text-white transition cursor-pointer';
+        } else {
+          btn.className = 'time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer';
+        }
+      });
+
+      if (customLabel) {
+        timeHintText.textContent = customLabel;
+      } else if (timeVal >= '05:30' && timeVal <= '07:00') {
+        timeHintText.textContent = 'Ranní rozvoz';
+      } else {
+        timeHintText.textContent = 'Odpolední / vlastní čas';
+      }
+    }
+
+    timePresetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.time;
+        const lbl = btn.dataset.label || null;
+        inputTime.value = t;
+        syncTimePresets(t, lbl);
+        refreshOrderSummaryAndButton();
+      });
+    });
+
+    inputTime.addEventListener('input', () => {
+      syncTimePresets(inputTime.value);
+      refreshOrderSummaryAndButton();
+    });
+
+    inputName.addEventListener('input', refreshOrderSummaryAndButton);
+    inputRoom.addEventListener('input', refreshOrderSummaryAndButton);
+
+    // Rychlé poznámky
+    document.querySelectorAll('.note-quick-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const text = chip.dataset.note;
+        const cur = inputNote.value.trim();
+        if (!cur) {
+          inputNote.value = text;
+        } else if (!cur.toLowerCase().includes(text.toLowerCase())) {
+          inputNote.value = `${cur}, ${text}`;
+        }
+      });
+    });
+
+    // Ovládání počtu kusů pro jednotlivé nápoje (0 až 10)
+    function updateDrinkQuantity(id, delta) {
+      const current = cart[id] || 0;
+      const next = Math.max(0, Math.min(10, current + delta));
+      cart[id] = next;
+      refreshOrderSummaryAndButton();
+    }
+
+    document.getElementById('drinksCardsContainer').addEventListener('click', (e) => {
+      const stepBtn = e.target.closest('button[data-step]');
+      if (stepBtn) {
+        e.stopPropagation();
+        const id = stepBtn.dataset.id;
+        const delta = stepBtn.dataset.step === 'plus' ? 1 : -1;
+        updateDrinkQuantity(id, delta);
+        return;
+      }
+
+      const card = e.target.closest('.drink-card');
+      if (card) {
+        const id = card.dataset.id;
+        if ((cart[id] || 0) === 0) {
+          updateDrinkQuantity(id, 1);
+        }
+      }
+    });
+
+    function getSelectedDrinks() {
+      return MENU
+        .filter((item) => (cart[item.id] || 0) > 0)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: cart[item.id],
+          subtotal: item.price * cart[item.id]
+        }));
+    }
+
+    function refreshOrderSummaryAndButton() {
+      let totalCups = 0;
+      let totalPrice = 0;
+
+      MENU.forEach((item) => {
+        const qty = cart[item.id] || 0;
+        totalCups += qty;
+        totalPrice += qty * item.price;
+
+        const qtyEl = document.getElementById(`qty-${item.id}`);
+        const badgeEl = document.getElementById(`badge-${item.id}`);
+        const cardEl = document.querySelector(`.drink-card[data-id="${item.id}"]`);
+        const plusBtn = cardEl?.querySelector('.plus-btn');
+
+        if (qtyEl) qtyEl.textContent = qty;
+        if (badgeEl) {
+          badgeEl.textContent = `${qty}×`;
+          badgeEl.classList.toggle('hidden', qty === 0);
+        }
+
+        if (cardEl) {
+          if (qty > 0) {
+            cardEl.classList.remove('border-borderSoft', 'bg-cream/50');
+            cardEl.classList.add('border-caramel', 'bg-white', 'shadow-sm');
+            if (plusBtn) {
+              plusBtn.classList.remove('bg-espresso');
+              plusBtn.classList.add('bg-caramel');
+            }
+          } else {
+            cardEl.classList.add('border-borderSoft', 'bg-cream/50');
+            cardEl.classList.remove('border-caramel', 'bg-white', 'shadow-sm');
+            if (plusBtn) {
+              plusBtn.classList.add('bg-espresso');
+              plusBtn.classList.remove('bg-caramel');
+            }
+          }
+        }
+      });
+
+      const selected = getSelectedDrinks();
+      const liveSummaryBox = document.getElementById('liveSummaryBox');
+      const liveSummaryEmpty = document.getElementById('liveSummaryEmpty');
+      const liveSummaryFilled = document.getElementById('liveSummaryFilled');
+      const liveSummaryItems = document.getElementById('liveSummaryItems');
+      const liveSummaryCount = document.getElementById('liveSummaryCount');
+      const liveSummaryTotal = document.getElementById('liveSummaryTotal');
+
+      if (selected.length === 0) {
+        liveSummaryBox.classList.remove('border-caramel', 'bg-white');
+        liveSummaryBox.classList.add('border-borderSoft', 'bg-cream');
+        liveSummaryEmpty.classList.remove('hidden');
+        liveSummaryFilled.classList.add('hidden');
+      } else {
+        liveSummaryBox.classList.add('border-caramel', 'bg-white');
+        liveSummaryBox.classList.remove('border-borderSoft', 'bg-cream');
+        liveSummaryEmpty.classList.add('hidden');
+        liveSummaryFilled.classList.remove('hidden');
+
+        liveSummaryItems.innerHTML = selected.map((s) => `
+          <div class="flex items-center justify-between">
+            <span>${s.qty}× ${escapeHtml(s.name)}</span>
+            <span class="font-extrabold text-espresso">${s.subtotal} Kč</span>
+          </div>
+        `).join('');
+
+        liveSummaryCount.textContent = `Celkem: ${totalCups} ks`;
+        liveSummaryTotal.textContent = `Celkem: ${totalPrice} Kč`;
+      }
+
+      submitOrderBtn.textContent = `Odeslat objednávku (${totalPrice} Kč)`;
+      const valid = totalCups > 0 && inputName.value.trim().length > 0 && inputRoom.value.trim().length > 0 && inputTime.value.trim().length > 0;
+      submitOrderBtn.disabled = !valid;
+    }
+
+    // Odeslání objednávky do Firestore
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formErrorBox.classList.add('hidden');
+
+      const customerName = inputName.value.trim();
+      const room = inputRoom.value.trim();
+      const deliveryTime = inputTime.value.trim();
+      const note = inputNote.value.trim();
+      const selected = getSelectedDrinks();
+
+      if (!customerName) {
+        showFormError('Vyplň prosím své jméno nebo přezdívku.');
+        inputName.focus();
+        return;
+      }
+      if (!room) {
+        showFormError('Vyplň prosím číslo pokoje.');
+        inputRoom.focus();
+        return;
+      }
+      if (!deliveryTime) {
+        showFormError('Vyber prosím čas doručení.');
+        inputTime.focus();
+        return;
+      }
+      if (selected.length === 0) {
+        showFormError('Vyber prosím alespoň jeden nápoj.');
+        return;
+      }
+      if (!ordersCollectionRef || !currentUser) {
+        showFormError('Probíhá připojování k databázi, zkus to prosím za vteřinu znovu.');
+        return;
+      }
+
+      const totalCups = selected.reduce((sum, s) => sum + s.qty, 0);
+      const totalPrice = selected.reduce((sum, s) => sum + s.subtotal, 0);
+
+      submitOrderBtn.disabled = true;
+      submitOrderBtn.textContent = 'Odesílám objednávku…';
+
+      try {
+        await addDoc(ordersCollectionRef, {
+          customerName,
+          room,
+          deliveryTime,
+          items: selected.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
+          totalCups,
+          totalPrice,
+          note,
+          done: false,
+          createdAt: serverTimestamp(),
+          createdAtClient: Date.now()
+        });
+
+        // Zobrazení potvrzení
+        const itemsHtml = selected.map((s) => `<div>${s.qty}× ${escapeHtml(s.name)} — ${s.subtotal} Kč</div>`).join('');
+        document.getElementById('receiptBox').innerHTML = `
+          <div class="flex justify-between py-1 border-b border-borderSoft">
+            <span class="text-[#6E584B]">Jméno:</span>
+            <span class="font-bold text-espresso">${escapeHtml(customerName)}</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-borderSoft">
+            <span class="text-[#6E584B]">Pokoj:</span>
+            <span class="font-bold text-espresso">Pokoj ${escapeHtml(room)}</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-borderSoft">
+            <span class="text-[#6E584B]">Čas doručení:</span>
+            <span class="font-extrabold text-caramel">${escapeHtml(deliveryTime)}</span>
+          </div>
+          <div class="flex justify-between gap-4 py-1 border-b border-borderSoft">
+            <span class="text-[#6E584B]">Nápoje (${totalCups} ks):</span>
+            <div class="text-right font-bold text-espresso">${itemsHtml}</div>
+          </div>
+          ${note ? `
+          <div class="flex justify-between gap-4 py-1 border-b border-borderSoft">
+            <span class="text-[#6E584B]">Poznámka:</span>
+            <span class="font-semibold text-espresso text-right">${escapeHtml(note)}</span>
+          </div>` : ''}
+          <div class="flex justify-between pt-2 text-base font-black text-espresso">
+            <span>Celkem k úhradě:</span>
+            <span>${totalPrice} Kč</span>
+          </div>
+        `;
+
+        document.getElementById('orderFormCard').classList.add('hidden');
+        document.getElementById('orderSuccessCard').classList.remove('hidden');
+        showToast('Objednávka byla úspěšně odeslána!');
+      } catch (err) {
+        console.error('Chyba při ukládání objednávky:', err);
+        showFormError('Nepodařilo se uložit objednávku. Zkontroluj připojení k internetu.');
+        refreshOrderSummaryAndButton();
+      }
+    });
+
+    function showFormError(msg) {
+      formErrorBox.textContent = msg;
+      formErrorBox.classList.remove('hidden');
+    }
+
+    document.getElementById('newOrderResetBtn').addEventListener('click', () => {
+      Object.keys(cart).forEach((k) => { cart[k] = 0; });
+      inputNote.value = '';
+      formErrorBox.classList.add('hidden');
+      refreshOrderSummaryAndButton();
+
+      document.getElementById('orderSuccessCard').classList.add('hidden');
+      document.getElementById('orderFormCard').classList.remove('hidden');
+    });
+
+    // --- ZÁLOŽKA "BARISTA PŘEHLED" (4MÍSTNÝ PIN 1368) ---
+    const pinBoxes = Array.from(document.querySelectorAll('.pin-box'));
+    const pinWrongMsg = document.getElementById('pinWrongMsg');
+
+    function clearPinBoxes(shouldFocus = true) {
+      pinBoxes.forEach((box) => { box.value = ''; });
+      pinWrongMsg.classList.add('hidden');
+      if (shouldFocus && pinBoxes[0]) {
+        setTimeout(() => pinBoxes[0].focus(), 40);
+      }
+    }
+
+    function checkPinCode() {
+      const entered = pinBoxes.map((b) => b.value).join('');
+      if (entered.length === 4) {
+        if (entered === BARISTA_PIN) {
+          isBaristaUnlocked = true;
+          navLockIcon.textContent = '🔓';
+          pinWrongMsg.classList.add('hidden');
+          document.getElementById('pinScreenCard').classList.add('hidden');
+          document.getElementById('baristaDashboard').classList.remove('hidden');
+          renderBaristaDashboard();
+          showToast('Přehled odemčen');
+        } else {
+          pinWrongMsg.classList.remove('hidden');
+          setTimeout(() => {
+            pinBoxes.forEach((b) => { b.value = ''; });
+            pinBoxes[0].focus();
+          }, 260);
+        }
+      }
+    }
+
+    pinBoxes.forEach((box, idx) => {
+      box.addEventListener('input', (e) => {
+        pinWrongMsg.classList.add('hidden');
+        // Ponechat jen poslední číslici (pro případ vložení nebo rychlého psaní)
+        const digits = box.value.replace(/\D/g, '');
+        if (digits.length > 1) {
+          // Pokud uživatel vložil celý 4místný kód
+          digits.slice(0, 4).split('').forEach((d, i) => {
+            if (pinBoxes[i]) pinBoxes[i].value = d;
+          });
+          checkPinCode();
+          return;
+        }
+        box.value = digits;
+        if (digits && idx < pinBoxes.length - 1) {
+          pinBoxes[idx + 1].focus();
+        }
+        checkPinCode();
+      });
+
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          pinBoxes[idx - 1].value = '';
+          pinBoxes[idx - 1].focus();
+        }
+      });
+
+      box.addEventListener('focus', () => {
+        box.select();
+      });
+    });
+
+    document.getElementById('pinClearBtn').addEventListener('click', () => clearPinBoxes(true));
+
+    document.getElementById('lockBaristaBtn').addEventListener('click', () => {
+      isBaristaUnlocked = false;
+      navLockIcon.textContent = '🔒';
+      activateBaristaTab();
+      showToast('Přehled uzamčen');
+    });
+
+    // Filtry "Nevyřízené" / "Všechny"
+    const filterPendingBtn = document.getElementById('filterPendingBtn');
+    const filterAllBtn = document.getElementById('filterAllBtn');
+
+    filterPendingBtn.addEventListener('click', () => {
+      currentFilter = 'pending';
+      filterPendingBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer';
+      filterAllBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
+      renderBaristaDashboard();
+    });
+
+    filterAllBtn.addEventListener('click', () => {
+      currentFilter = 'all';
+      filterAllBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer';
+      filterPendingBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
+      renderBaristaDashboard();
+    });
+
+    function getChronologicalOrders() {
+      return [...allOrders].sort((a, b) => {
+        const timeA = a.deliveryTime || '99:99';
+        const timeB = b.deliveryTime || '99:99';
+        if (timeA < timeB) return -1;
+        if (timeA > timeB) return 1;
+        return (a.createdAtClient || 0) - (b.createdAtClient || 0);
+      });
+    }
+
+    function renderBaristaDashboard() {
+      const sorted = getChronologicalOrders();
+      const pendingOrders = sorted.filter((o) => !o.done);
+
+      // 1. Horní souhrnné karty
+      const pendingCups = pendingOrders.reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
+      const totalRevenue = sorted.reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+
+      document.getElementById('statPendingCups').textContent = `${pendingCups} ks`;
+      document.getElementById('statTotalRevenue').textContent = `${totalRevenue} Kč`;
+      document.getElementById('statOrderCount').textContent = `${pendingOrders.length} / ${sorted.length}`;
+
+      // 2. Souhrn výroby (Co uvařit celkem z aktivních/nevyřízených objednávek)
+      const brewCounts = {
+        'Latte': 0,
+        'Flat white': 0,
+        'KitKat': 0,
+        'Nesquik': 0
+      };
+
+      pendingOrders.forEach((order) => {
+        if (Array.isArray(order.items)) {
+          order.items.forEach((it) => {
+            if (Object.prototype.hasOwnProperty.call(brewCounts, it.name)) {
+              brewCounts[it.name] += Number(it.qty) || 0;
+            }
+          });
+        }
+      });
+
+      document.getElementById('brewBreakdownGrid').innerHTML = Object.entries(brewCounts).map(([drinkName, count]) => `
+        <div class="bg-espressoLight border border-white/10 rounded-2xl px-3 py-2.5 flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-bold text-[#F1EAE0]">${escapeHtml(drinkName)}</span>
+          <span class="text-sm sm:text-base font-black ${count > 0 ? 'text-caramel' : 'text-[#9D897B]'}">${count} ks</span>
+        </div>
+      `).join('');
+
+      // 3. Chronologický seznam objednávek podle filtru
+      const displayedOrders = currentFilter === 'pending' ? pendingOrders : sorted;
+      const listContainer = document.getElementById('ordersListContainer');
+
+      if (displayedOrders.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white border border-dashed border-borderSoft rounded-3xl p-8 text-center">
+            <div class="text-3xl mb-2">☕</div>
+            <p class="font-extrabold text-espresso">
+              ${currentFilter === 'pending' ? 'Žádné nevyřízené objednávky' : 'Zatím žádné objednávky'}
+            </p>
+            <p class="text-xs text-[#6E584B] mt-1">
+              Nové objednávky od studentů se zde zobrazí automaticky v reálném čase.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = displayedOrders.map((order) => {
+        const itemsText = Array.isArray(order.items)
+          ? order.items.map((it) => `${it.qty}× ${escapeHtml(it.name)}`).join(' • ')
+          : '';
+
+        return `
+          <div class="bg-white border-2 ${order.done ? 'border-borderSoft opacity-65' : 'border-borderSoft'} rounded-3xl p-4 shadow-xs transition">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1 rounded-xl bg-espresso text-white text-sm font-black tracking-wide">
+                  ${escapeHtml(order.deliveryTime || '--:--')}
+                </span>
+                <span class="px-3 py-1 rounded-xl bg-caramel/15 border border-caramel/40 text-espresso text-sm font-extrabold">
+                  Pokoj ${escapeHtml(order.room || '?')}
+                </span>
+                <span class="text-sm font-bold text-[#6E584B]">
+                  👤 ${escapeHtml(order.customerName || 'Student')}
+                </span>
+              </div>
+
+              <span class="px-2.5 py-1 rounded-xl bg-cream border border-borderSoft text-sm font-black text-espresso shrink-0">
+                ${Number(order.totalPrice) || 0} Kč
+              </span>
+            </div>
+
+            <div class="text-base font-extrabold text-espresso mb-2 ${order.done ? 'line-through text-[#6E584B]' : ''}">
+              ${itemsText}
+            </div>
+
+            ${order.note ? `
+              <div class="inline-block bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-xl mb-3">
+                📝 ${escapeHtml(order.note)}
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-end gap-2 pt-2.5 border-t border-borderSoft">
+              <button
+                type="button"
+                data-action="toggle-done"
+                data-id="${order.id}"
+                data-done="${order.done ? '1' : '0'}"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                  order.done
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : 'bg-cream border border-borderSoft text-espresso hover:bg-creamDark'
+                }"
+              >
+                ${order.done ? '✓ Doručeno' : 'Vyřízeno / Doručeno'}
+              </button>
+
+              <button
+                type="button"
+                data-action="delete-one"
+                data-id="${order.id}"
+                title="Smazat objednávku"
+                class="px-3 py-2 rounded-xl bg-white border border-borderSoft hover:bg-red-50 hover:border-red-200 text-sm transition cursor-pointer"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Akce na jednotlivých kartách objednávek (přepnutí stavu done / smazání)
+    document.getElementById('ordersListContainer').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn || !ordersCollectionRef) return;
+
+      const action = btn.dataset.action;
+      const orderId = btn.dataset.id;
+
+      try {
+        if (action === 'toggle-done') {
+          const isCurrentlyDone = btn.dataset.done === '1';
+          const docRef = doc(ordersCollectionRef, orderId);
+          await updateDoc(docRef, { done: !isCurrentlyDone });
+          showToast(!isCurrentlyDone ? 'Označeno jako doručené' : 'Vráceno mezi nevyřízené');
+        } else if (action === 'delete-one') {
+          const confirmed = await askConfirmation(
+            'Smazat objednávku?',
+            'Tato objednávka bude trvale odstraněna ze sdíleného přehledu.'
+          );
+          if (!confirmed) return;
+          const docRef = doc(ordersCollectionRef, orderId);
+          await deleteDoc(docRef);
+          showToast('Objednávka smazána');
+        }
+      } catch (err) {
+        console.error('Chyba při úpravě objednávky:', err);
+        showToast('Chyba při aktualizaci databáze');
+      }
+    });
+
+    // Hromadné smazání vyřízených objednávek (s potvrzením)
+    document.getElementById('deleteCompletedBtn').addEventListener('click', async () => {
+      const completed = allOrders.filter((o) => o.done);
+      if (completed.length === 0) {
+        showToast('Žádné vyřízené objednávky ke smazání');
+        return;
+      }
+
+      const confirmed = await askConfirmation(
+        `Smazat vyřízené (${completed.length})?`,
+        'Všechny doručené objednávky budou trvale odstraněny ze seznamu.'
+      );
+      if (!confirmed) return;
+
+      try {
+        await Promise.all(completed.map((o) => deleteDoc(doc(ordersCollectionRef, o.id))));
+        showToast(`Smazáno ${completed.length} vyřízených objednávek`);
+      } catch (err) {
+        console.error('Chyba při hromadném mazání:', err);
+        showToast('Nepodařilo se smazat vyřízené objednávky');
+      }
+    });
+
+    // Kopírovat souhrn aktivních objednávek do schránky (pro parťáka Seidla)
+    document.getElementById('copyToClipboardBtn').addEventListener('click', () => {
+      const active = getChronologicalOrders().filter((o) => !o.done);
+      if (active.length === 0) {
+        showToast('Žádné aktivní objednávky ke zkopírování');
+        return;
+      }
+
+      const brewCounts = { 'Latte': 0, 'Flat white': 0, 'KitKat': 0, 'Nesquik': 0 };
+      let totalCups = 0;
+      let totalRev = 0;
+
+      const lines = active.map((o) => {
+        totalCups += Number(o.totalCups) || 0;
+        totalRev += Number(o.totalPrice) || 0;
+        const itemStr = (o.items || []).map((it) => {
+          if (Object.prototype.hasOwnProperty.call(brewCounts, it.name)) {
+            brewCounts[it.name] += Number(it.qty) || 0;
+          }
+          return `${it.qty}× ${it.name}`;
+        }).join(', ');
+        const notePart = o.note ? ` [${o.note}]` : '';
+        return `• ${o.deliveryTime} | Pokoj ${o.room} (${o.customerName}): ${itemStr}${notePart} — ${o.totalPrice} Kč`;
+      });
+
+      const brewSummary = Object.entries(brewCounts)
+        .filter(([, count]) => count > 0)
+        .map(([name, count]) => `- ${name}: ${count} ks`)
+        .join('\n');
+
+      const textToCopy =
+        `☕ KAVÁRNA VSMT • Pokoj 132 (Aktivní objednávky)\n` +
+        `Celkem: ${totalCups} ks | Tržba: ${totalRev} Kč\n\n` +
+        `CO UVAŘIT CELKEM:\n${brewSummary}\n\n` +
+        `ROZVOZ PODLE ČASU:\n${lines.join('\n')}`;
+
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Souhrn zkopírován do schránky!');
+      } catch (err) {
+        showToast('Kopírování se nezdařilo');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // --- VLASTNÍ POTVRZOVACÍ MODÁL ---
+    function askConfirmation(title, message) {
+      return new Promise((resolve) => {
+        const backdrop = document.getElementById('confirmModalBackdrop');
+        const titleEl = document.getElementById('confirmModalTitle');
+        const bodyEl = document.getElementById('confirmModalBody');
+        const cancelBtn = document.getElementById('confirmModalCancel');
+        const okBtn = document.getElementById('confirmModalOk');
+
+        titleEl.textContent = title;
+        bodyEl.textContent = message;
+        backdrop.classList.remove('hidden');
+
+        function cleanup(result) {
+          backdrop.classList.add('hidden');
+          cancelBtn.removeEventListener('click', onCancel);
+          okBtn.removeEventListener('click', onOk);
+          resolve(result);
+        }
+
+        function onCancel() { cleanup(false); }
+        function onOk() { cleanup(true); }
+
+        cancelBtn.addEventListener('click', onCancel);
+        okBtn.addEventListener('click', onOk);
+      });
+    }
+
+    // --- POMOCNÉ FUNKCE ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Spuštění aplikace
+    refreshOrderSummaryAndButton();
+    initFirebase();
+  </script>
+</body>
+</html>
