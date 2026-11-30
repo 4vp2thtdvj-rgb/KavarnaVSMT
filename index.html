@@ -34,7 +34,6 @@
       color: #2C1E16;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -109,7 +108,6 @@
          ZÁLOŽKA 1: OBJEDNAT KÁVU (VEŘEJNÁ)
          ======================================================= -->
     <section id="viewOrderSection">
-      <!-- Karta formuláře -->
       <div id="orderFormCard" class="bg-white border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm">
         <div class="mb-5">
           <h2 class="text-xl font-extrabold text-espresso">Nová objednávka</h2>
@@ -185,7 +183,7 @@
             </div>
           </div>
 
-          <!-- Výběr nápojů (4 přehledné karty s nezávislým počítadlem) -->
+          <!-- Výběr nápojů -->
           <div>
             <div class="mb-2.5">
               <label class="block text-sm font-bold text-espresso">
@@ -417,7 +415,7 @@
          ======================================================= -->
     <section id="viewBaristaSection" class="hidden">
 
-      <!-- 1. Obrazovka pro zadání 4místného PINu (4 samostatná políčka) -->
+      <!-- 1. Obrazovka pro zadání 4místného PINu -->
       <div id="pinScreenCard" class="bg-white border border-borderSoft rounded-3xl p-6 sm:p-8 shadow-sm text-center">
         <div class="w-14 h-14 rounded-2xl bg-cream border border-borderSoft text-2xl flex items-center justify-center mx-auto mb-3">
           🔐
@@ -496,7 +494,7 @@
           </div>
         </div>
 
-        <!-- Souhrn výroby (Co uvařit celkem z aktivních objednávek) -->
+        <!-- Souhrn výroby -->
         <div class="bg-espresso text-white rounded-3xl p-4 sm:p-5 shadow-md">
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="text-xs font-extrabold uppercase tracking-wider text-caramel">
@@ -504,9 +502,7 @@
             </span>
             <span id="brewActiveLabel" class="text-xs text-[#DFD2C3]">Aktivní objednávky</span>
           </div>
-          <div id="brewBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <!-- Vyplní JS -->
-          </div>
+          <div id="brewBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <!-- Filtry a hlavička seznamu -->
@@ -545,7 +541,7 @@
 
   </main>
 
-  <!-- Vlastní modální potvrzovací dialog (místo window.confirm) -->
+  <!-- Vlastní modální potvrzovací dialog -->
   <div id="confirmModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white border border-borderSoft rounded-3xl max-w-sm w-full p-6 shadow-2xl">
       <h3 id="confirmModalTitle" class="text-lg font-extrabold text-espresso">Potvrdit akci</h3>
@@ -573,23 +569,22 @@
   <div id="toastNotification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-espresso text-white px-4 py-3 rounded-2xl text-sm font-bold shadow-xl whitespace-nowrap"></div>
 
   <!-- =========================================================
-       FIREBASE FIRESTORE & APLIKAČNÍ LOGIKA
+       FIREBASE REALTIME DATABASE & APLIKAČNÍ LOGIKA
        ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore,
-      collection,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      doc,
-      onSnapshot,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getDatabase,
+      ref,
+      push,
+      set,
+      update,
+      remove,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // --- KONFIGURACE MENU A PINU ---
+    // --- KONFIGURACE DATABÁZE, MENU A PINU ---
+    const FIREBASE_DB_URL = "https://fhsh-483c7-default-rtdb.europe-west1.firebasedatabase.app";
     const BARISTA_PIN = '1368';
     const MENU = [
       { id: 'latte', name: 'Latte', price: 40 },
@@ -608,14 +603,10 @@
 
     let allOrders = [];
     let isBaristaUnlocked = false;
-    let currentFilter = 'pending'; // 'pending' | 'all'
-    let currentUser = null;
-    let ordersCollectionRef = null;
-    let unsubscribeSnapshot = null;
-
-    // --- INICIALIZACE FIREBASE ---
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'kavarna-vsmt-pokoj-132';
-    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    let currentFilter = 'pending';
+    let db = null;
+    let ordersRef = null;
+    let isDbReady = false;
 
     const syncDot = document.getElementById('syncDot');
     const syncLabel = document.getElementById('syncLabel');
@@ -629,68 +620,50 @@
       );
     }
 
-    async function initFirebase() {
-      if (!rawFirebaseConfig) {
-        setSyncState('error', 'Chybí konfigurace');
-        return;
-      }
-
+    function initFirebase() {
       try {
-        const firebaseConfig = JSON.parse(rawFirebaseConfig);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        // Povinná struktura cesty pro sdílená data v prostředí
-        ordersCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-
-        // Autentizace před jakýmkoli dotazem do Firestore
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (user) {
-            setSyncState('online', 'Online • Sdíleno');
-            startRealtimeListener();
-          }
+        const app = initializeApp({
+          databaseURL: FIREBASE_DB_URL
         });
+        db = getDatabase(app);
+        ordersRef = ref(db, 'kavarna_vsmt_orders');
+
+        onValue(
+          ordersRef,
+          (snapshot) => {
+            isDbReady = true;
+            setSyncState('online', 'Online • Sdíleno');
+
+            const data = snapshot.val();
+            const loaded = [];
+            if (data && typeof data === 'object') {
+              Object.entries(data).forEach(([key, val]) => {
+                if (val && typeof val === 'object') {
+                  loaded.push({
+                    id: key,
+                    ...val
+                  });
+                }
+              });
+            }
+
+            allOrders = loaded;
+            updateNavBadge();
+            if (isBaristaUnlocked) {
+              renderBaristaDashboard();
+            }
+          },
+          (error) => {
+            console.error('Chyba Realtime Database:', error);
+            isDbReady = false;
+            setSyncState('error', 'Chyba připojení');
+            showToast('Nepodařilo se spojit s databází.');
+          }
+        );
       } catch (err) {
         console.error('Chyba inicializace Firebase:', err);
         setSyncState('error', 'Chyba připojení');
-        showToast('Nepodařilo se připojit k databázi.');
       }
-    }
-
-    function startRealtimeListener() {
-      if (!ordersCollectionRef || !currentUser) return;
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-
-      // Jednoduchý dotaz bez složitého orderBy (řazení probíhá v JS paměti)
-      unsubscribeSnapshot = onSnapshot(
-        ordersCollectionRef,
-        (snapshot) => {
-          const loaded = [];
-          snapshot.forEach((docSnap) => {
-            loaded.push({
-              id: docSnap.id,
-              ...docSnap.data()
-            });
-          });
-          allOrders = loaded;
-          updateNavBadge();
-          if (isBaristaUnlocked) {
-            renderBaristaDashboard();
-          }
-        },
-        (error) => {
-          console.error('Chyba onSnapshot:', error);
-          setSyncState('error', 'Chyba synchronizace');
-        }
-      );
     }
 
     // --- NAVIGACE MEZI ZÁLOŽKAMI ---
@@ -792,7 +765,6 @@
     inputName.addEventListener('input', refreshOrderSummaryAndButton);
     inputRoom.addEventListener('input', refreshOrderSummaryAndButton);
 
-    // Rychlé poznámky
     document.querySelectorAll('.note-quick-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const text = chip.dataset.note;
@@ -805,7 +777,6 @@
       });
     });
 
-    // Ovládání počtu kusů pro jednotlivé nápoje (0 až 10)
     function updateDrinkQuantity(id, delta) {
       const current = cart[id] || 0;
       const next = Math.max(0, Math.min(10, current + delta));
@@ -918,7 +889,7 @@
       submitOrderBtn.disabled = !valid;
     }
 
-    // Odeslání objednávky do Firestore
+    // Odeslání objednávky do Realtime Database
     document.getElementById('orderForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       formErrorBox.classList.add('hidden');
@@ -948,7 +919,7 @@
         showFormError('Vyber prosím alespoň jeden nápoj.');
         return;
       }
-      if (!ordersCollectionRef || !currentUser) {
+      if (!ordersRef) {
         showFormError('Probíhá připojování k databázi, zkus to prosím za vteřinu znovu.');
         return;
       }
@@ -960,7 +931,8 @@
       submitOrderBtn.textContent = 'Odesílám objednávku…';
 
       try {
-        await addDoc(ordersCollectionRef, {
+        const newOrderRef = push(ordersRef);
+        await set(newOrderRef, {
           customerName,
           room,
           deliveryTime,
@@ -969,11 +941,9 @@
           totalPrice,
           note,
           done: false,
-          createdAt: serverTimestamp(),
           createdAtClient: Date.now()
         });
 
-        // Zobrazení potvrzení
         const itemsHtml = selected.map((s) => `<div>${s.qty}× ${escapeHtml(s.name)} — ${s.subtotal} Kč</div>`).join('');
         document.getElementById('receiptBox').innerHTML = `
           <div class="flex justify-between py-1 border-b border-borderSoft">
@@ -1008,7 +978,7 @@
         showToast('Objednávka byla úspěšně odeslána!');
       } catch (err) {
         console.error('Chyba při ukládání objednávky:', err);
-        showFormError('Nepodařilo se uložit objednávku. Zkontroluj připojení k internetu.');
+        showFormError('Nepodařilo se uložit objednávku. Zkontroluj připojení nebo pravidla databáze.');
         refreshOrderSummaryAndButton();
       }
     });
@@ -1062,12 +1032,10 @@
     }
 
     pinBoxes.forEach((box, idx) => {
-      box.addEventListener('input', (e) => {
+      box.addEventListener('input', () => {
         pinWrongMsg.classList.add('hidden');
-        // Ponechat jen poslední číslici (pro případ vložení nebo rychlého psaní)
         const digits = box.value.replace(/\D/g, '');
         if (digits.length > 1) {
-          // Pokud uživatel vložil celý 4místný kód
           digits.slice(0, 4).split('').forEach((d, i) => {
             if (pinBoxes[i]) pinBoxes[i].value = d;
           });
@@ -1102,7 +1070,6 @@
       showToast('Přehled uzamčen');
     });
 
-    // Filtry "Nevyřízené" / "Všechny"
     const filterPendingBtn = document.getElementById('filterPendingBtn');
     const filterAllBtn = document.getElementById('filterAllBtn');
 
@@ -1134,7 +1101,6 @@
       const sorted = getChronologicalOrders();
       const pendingOrders = sorted.filter((o) => !o.done);
 
-      // 1. Horní souhrnné karty
       const pendingCups = pendingOrders.reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
       const totalRevenue = sorted.reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
 
@@ -1142,7 +1108,6 @@
       document.getElementById('statTotalRevenue').textContent = `${totalRevenue} Kč`;
       document.getElementById('statOrderCount').textContent = `${pendingOrders.length} / ${sorted.length}`;
 
-      // 2. Souhrn výroby (Co uvařit celkem z aktivních/nevyřízených objednávek)
       const brewCounts = {
         'Latte': 0,
         'Flat white': 0,
@@ -1167,7 +1132,6 @@
         </div>
       `).join('');
 
-      // 3. Chronologický seznam objednávek podle filtru
       const displayedOrders = currentFilter === 'pending' ? pendingOrders : sorted;
       const listContainer = document.getElementById('ordersListContainer');
 
@@ -1251,10 +1215,9 @@
       }).join('');
     }
 
-    // Akce na jednotlivých kartách objednávek (přepnutí stavu done / smazání)
     document.getElementById('ordersListContainer').addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-action]');
-      if (!btn || !ordersCollectionRef) return;
+      if (!btn || !db) return;
 
       const action = btn.dataset.action;
       const orderId = btn.dataset.id;
@@ -1262,8 +1225,8 @@
       try {
         if (action === 'toggle-done') {
           const isCurrentlyDone = btn.dataset.done === '1';
-          const docRef = doc(ordersCollectionRef, orderId);
-          await updateDoc(docRef, { done: !isCurrentlyDone });
+          const itemRef = ref(db, `kavarna_vsmt_orders/${orderId}`);
+          await update(itemRef, { done: !isCurrentlyDone });
           showToast(!isCurrentlyDone ? 'Označeno jako doručené' : 'Vráceno mezi nevyřízené');
         } else if (action === 'delete-one') {
           const confirmed = await askConfirmation(
@@ -1271,8 +1234,8 @@
             'Tato objednávka bude trvale odstraněna ze sdíleného přehledu.'
           );
           if (!confirmed) return;
-          const docRef = doc(ordersCollectionRef, orderId);
-          await deleteDoc(docRef);
+          const itemRef = ref(db, `kavarna_vsmt_orders/${orderId}`);
+          await remove(itemRef);
           showToast('Objednávka smazána');
         }
       } catch (err) {
@@ -1281,7 +1244,6 @@
       }
     });
 
-    // Hromadné smazání vyřízených objednávek (s potvrzením)
     document.getElementById('deleteCompletedBtn').addEventListener('click', async () => {
       const completed = allOrders.filter((o) => o.done);
       if (completed.length === 0) {
@@ -1296,7 +1258,7 @@
       if (!confirmed) return;
 
       try {
-        await Promise.all(completed.map((o) => deleteDoc(doc(ordersCollectionRef, o.id))));
+        await Promise.all(completed.map((o) => remove(ref(db, `kavarna_vsmt_orders/${o.id}`))));
         showToast(`Smazáno ${completed.length} vyřízených objednávek`);
       } catch (err) {
         console.error('Chyba při hromadném mazání:', err);
@@ -1304,7 +1266,6 @@
       }
     });
 
-    // Kopírovat souhrn aktivních objednávek do schránky (pro parťáka Seidla)
     document.getElementById('copyToClipboardBtn').addEventListener('click', () => {
       const active = getChronologicalOrders().filter((o) => !o.done);
       if (active.length === 0) {
@@ -1355,7 +1316,6 @@
       document.body.removeChild(textarea);
     });
 
-    // --- VLASTNÍ POTVRZOVACÍ MODÁL ---
     function askConfirmation(title, message) {
       return new Promise((resolve) => {
         const backdrop = document.getElementById('confirmModalBackdrop');
@@ -1383,7 +1343,6 @@
       });
     }
 
-    // --- POMOCNÉ FUNKCE ---
     let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toastNotification');
@@ -1405,7 +1364,6 @@
         .replace(/'/g, '&#039;');
     }
 
-    // Spuštění aplikace
     refreshOrderSummaryAndButton();
     initFirebase();
   </script>
