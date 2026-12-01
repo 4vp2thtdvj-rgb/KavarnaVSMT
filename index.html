@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kavárna VSMT • Pokoj 132</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -45,6 +46,11 @@
     .pin-box:focus {
       transform: translateY(-2px);
       box-shadow: 0 6px 16px rgba(200, 125, 75, 0.25);
+    }
+    #qrPaymentCanvas img,
+    #qrPaymentCanvas canvas {
+      margin: 0 auto;
+      border-radius: 12px;
     }
   </style>
 </head>
@@ -93,7 +99,7 @@
         >
           <span id="navLockIcon">🔒</span>
           <span>Barista přehled</span>
-          <span id="navActiveBadge" class="hidden bg-caramel text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+          <span id="navActiveBadge" class="hidden bg-emerald-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
         </button>
       </nav>
     </div>
@@ -111,7 +117,7 @@
       <div id="orderFormCard" class="bg-white border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm">
         <div class="mb-5">
           <h2 class="text-xl font-extrabold text-espresso">Nová objednávka</h2>
-          <p class="text-sm text-[#6E584B] mt-0.5">Vyplň údaje a naklikej si nápoje přesně podle chuti.</p>
+          <p class="text-sm text-[#6E584B] mt-0.5">Vyplň údaje, naklikej si nápoje a po odeslání uhraď přes QR kód.</p>
         </div>
 
         <form id="orderForm" novalidate class="space-y-5">
@@ -383,22 +389,62 @@
             disabled
             class="w-full py-4 px-5 rounded-2xl bg-espresso text-white text-base font-extrabold shadow-md hover:bg-espressoLight active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none transition cursor-pointer"
           >
-            Odeslat objednávku (0 Kč)
+            Objednat a zobrazit QR platbu (0 Kč)
           </button>
         </form>
       </div>
 
-      <!-- Potvrzení po odeslání objednávky -->
-      <div id="orderSuccessCard" class="hidden bg-white border-2 border-emerald-200 rounded-3xl p-6 shadow-sm text-center">
-        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 text-3xl font-black flex items-center justify-center mx-auto mb-3">
-          ✓
+      <!-- Potvrzení + QR platba po odeslání objednávky -->
+      <div id="orderSuccessCard" class="hidden bg-white border-2 border-caramel rounded-3xl p-5 sm:p-6 shadow-sm text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mb-2">
+          <span>⏳</span>
+          <span>Čeká na úhradu</span>
         </div>
-        <h2 class="text-2xl font-black text-emerald-800">Objednávka přijata!</h2>
+        <h2 class="text-2xl font-black text-espresso">Objednávka uložena!</h2>
         <p class="text-sm text-[#6E584B] mt-1">
-          Objednávka se právě objevila baristům na pokoji 132.
+          Naskenuj QR kód v bankovnictví. Jakmile platba dorazí, zařadíme objednávku do přípravy.
         </p>
 
-        <div id="receiptBox" class="bg-cream border border-borderSoft rounded-2xl p-4 my-5 text-left space-y-2 text-sm"></div>
+        <!-- Box s QR platbou -->
+        <div class="bg-cream border-2 border-borderSoft rounded-2xl p-4 my-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#6E584B] mb-2">
+            QR Platba (<span id="qrAmountBadge" class="text-espresso">0 Kč</span>)
+          </div>
+          <div id="qrPaymentCanvas" class="bg-white p-3 rounded-2xl inline-block border border-borderSoft shadow-xs"></div>
+
+          <!-- Údaje pro případ ručního zadání na stejném mobilu -->
+          <div class="mt-3 pt-3 border-t border-dashed border-borderSoft text-left space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-borderSoft">
+              <div>
+                <div class="text-[#6E584B] font-medium">Číslo účtu</div>
+                <div class="font-extrabold text-espresso text-sm">328135339/0300</div>
+              </div>
+              <button
+                type="button"
+                id="copyAccountBtn"
+                class="px-2.5 py-1.5 rounded-lg bg-creamDark hover:bg-borderSoft text-espresso font-bold cursor-pointer"
+              >
+                Kopírovat
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-borderSoft">
+              <div>
+                <div class="text-[#6E584B] font-medium">Variabilní symbol</div>
+                <div id="qrVsDisplay" class="font-extrabold text-espresso text-sm">-</div>
+              </div>
+              <button
+                type="button"
+                id="copyVsBtn"
+                class="px-2.5 py-1.5 rounded-lg bg-creamDark hover:bg-borderSoft text-espresso font-bold cursor-pointer"
+              >
+                Kopírovat
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="receiptBox" class="bg-cream border border-borderSoft rounded-2xl p-4 mb-5 text-left space-y-2 text-sm"></div>
 
         <button
           type="button"
@@ -456,7 +502,7 @@
             class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl bg-white border border-borderSoft hover:bg-creamDark text-espresso text-xs sm:text-sm font-bold shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
           >
             <span>📋</span>
-            <span>Kopírovat souhrn do schránky</span>
+            <span>Kopírovat zaplacené do schránky</span>
           </button>
 
           <div class="flex items-center gap-2">
@@ -481,48 +527,55 @@
         <!-- Horní souhrnné karty -->
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Nevyřízené kávy</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Zaplacené kávy</div>
             <div id="statPendingCups" class="text-xl sm:text-2xl font-black text-espresso mt-0.5">0 ks</div>
           </div>
           <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Tržba celkem</div>
-            <div id="statTotalRevenue" class="text-xl sm:text-2xl font-black text-caramel mt-0.5">0 Kč</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Zaplaceno</div>
+            <div id="statTotalRevenue" class="text-xl sm:text-2xl font-black text-emerald-700 mt-0.5">0 Kč</div>
           </div>
           <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Objednávky</div>
-            <div id="statOrderCount" class="text-xl sm:text-2xl font-black text-espresso mt-0.5">0</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Nezaplaceno</div>
+            <div id="statUnpaidCount" class="text-xl sm:text-2xl font-black text-amber-600 mt-0.5">0</div>
           </div>
         </div>
 
-        <!-- Souhrn výroby -->
+        <!-- Souhrn výroby (pouze ze ZAPLACENÝCH nevyřízených objednávek) -->
         <div class="bg-espresso text-white rounded-3xl p-4 sm:p-5 shadow-md">
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="text-xs font-extrabold uppercase tracking-wider text-caramel">
-              ☕ Souhrn výroby (Co uvařit celkem)
+              ☕ Co uvařit (jen zaplacené)
             </span>
-            <span id="brewActiveLabel" class="text-xs text-[#DFD2C3]">Aktivní objednávky</span>
+            <span class="text-xs text-[#DFD2C3]">Potvrzené platby</span>
           </div>
           <div id="brewBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
         <!-- Filtry a hlavička seznamu -->
-        <div class="flex items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <h3 class="text-sm font-extrabold text-espresso">
-            Objednávky dle času doručení
+            Objednávky dle času
           </h3>
 
           <div class="inline-flex bg-creamDark p-1 rounded-xl border border-borderSoft">
             <button
               type="button"
-              id="filterPendingBtn"
-              class="px-3 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer"
+              id="filterPaidBtn"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-700 text-white transition cursor-pointer"
             >
-              Nevyřízené
+              Zaplacené
+            </button>
+            <button
+              type="button"
+              id="filterUnpaidBtn"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer"
+            >
+              Čeká na platbu
             </button>
             <button
               type="button"
               id="filterAllBtn"
-              class="px-3 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer"
             >
               Všechny
             </button>
@@ -583,9 +636,12 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // --- KONFIGURACE DATABÁZE, MENU A PINU ---
+    // --- KONFIGURACE DATABÁZE, ÚČTU, MENU A PINU ---
     const FIREBASE_DB_URL = "https://fhsh-483c7-default-rtdb.europe-west1.firebasedatabase.app";
+    const BANK_IBAN = "CZ7203000000000328135339";
+    const BANK_ACCOUNT_DISPLAY = "328135339/0300";
     const BARISTA_PIN = '1368';
+
     const MENU = [
       { id: 'latte', name: 'Latte', price: 40 },
       { id: 'flat-white', name: 'Flat white', price: 40 },
@@ -603,10 +659,10 @@
 
     let allOrders = [];
     let isBaristaUnlocked = false;
-    let currentFilter = 'pending';
+    let currentFilter = 'paid'; // 'paid' | 'unpaid' | 'all'
     let db = null;
     let ordersRef = null;
-    let isDbReady = false;
+    let lastGeneratedVs = '';
 
     const syncDot = document.getElementById('syncDot');
     const syncLabel = document.getElementById('syncLabel');
@@ -631,7 +687,6 @@
         onValue(
           ordersRef,
           (snapshot) => {
-            isDbReady = true;
             setSyncState('online', 'Online • Sdíleno');
 
             const data = snapshot.val();
@@ -655,7 +710,6 @@
           },
           (error) => {
             console.error('Chyba Realtime Database:', error);
-            isDbReady = false;
             setSyncState('error', 'Chyba připojení');
             showToast('Nepodařilo se spojit s databází.');
           }
@@ -663,6 +717,37 @@
       } catch (err) {
         console.error('Chyba inicializace Firebase:', err);
         setSyncState('error', 'Chyba připojení');
+      }
+    }
+
+    // --- GENEROVÁNÍ ČESKÉHO SPD QR ŘETĚZCE ---
+    function removeDiacritics(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9 \-\.]/g, '')
+        .trim();
+    }
+
+    function buildSpdPayload({ amount, vs, room, customerName }) {
+      const cleanName = removeDiacritics(customerName).slice(0, 20);
+      const cleanRoom = removeDiacritics(room).slice(0, 10);
+      const msg = `Kava Pokoj ${cleanRoom} - ${cleanName}`.slice(0, 60);
+      return `SPD*1.0*ACC:${BANK_IBAN}*AM:${Number(amount).toFixed(2)}*CC:CZK*X-VS:${vs}*MSG:${msg}`;
+    }
+
+    function renderQrCode(spdText) {
+      const container = document.getElementById('qrPaymentCanvas');
+      container.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(container, {
+          text: spdText,
+          width: 210,
+          height: 210,
+          colorDark: '#2C1E16',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
       }
     }
 
@@ -705,12 +790,13 @@
     tabBaristaBtn.addEventListener('click', activateBaristaTab);
 
     function updateNavBadge() {
-      const pendingCups = allOrders
-        .filter((o) => !o.done)
+      // Počet zaplacených a dosud nedoručených káv
+      const paidPendingCups = allOrders
+        .filter((o) => o.paid && !o.done)
         .reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
 
-      if (pendingCups > 0) {
-        navActiveBadge.textContent = pendingCups;
+      if (paidPendingCups > 0) {
+        navActiveBadge.textContent = paidPendingCups;
         navActiveBadge.classList.remove('hidden');
       } else {
         navActiveBadge.classList.add('hidden');
@@ -884,12 +970,12 @@
         liveSummaryTotal.textContent = `Celkem: ${totalPrice} Kč`;
       }
 
-      submitOrderBtn.textContent = `Odeslat objednávku (${totalPrice} Kč)`;
+      submitOrderBtn.textContent = `Objednat a zobrazit QR platbu (${totalPrice} Kč)`;
       const valid = totalCups > 0 && inputName.value.trim().length > 0 && inputRoom.value.trim().length > 0 && inputTime.value.trim().length > 0;
       submitOrderBtn.disabled = !valid;
     }
 
-    // Odeslání objednávky do Realtime Database
+    // Odeslání objednávky do Realtime Database a vygenerování QR platby
     document.getElementById('orderForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       formErrorBox.classList.add('hidden');
@@ -927,8 +1013,14 @@
       const totalCups = selected.reduce((sum, s) => sum + s.qty, 0);
       const totalPrice = selected.reduce((sum, s) => sum + s.subtotal, 0);
 
+      // Variabilní symbol: číslo pokoje + 4 náhodné číslice (max 10 číslic)
+      const roomDigits = room.replace(/\D/g, '').slice(0, 4) || '132';
+      const randSuffix = String(Math.floor(1000 + Math.random() * 9000));
+      const variableSymbol = `${roomDigits}${randSuffix}`.slice(0, 10);
+      lastGeneratedVs = variableSymbol;
+
       submitOrderBtn.disabled = true;
-      submitOrderBtn.textContent = 'Odesílám objednávku…';
+      submitOrderBtn.textContent = 'Generuji QR platbu…';
 
       try {
         const newOrderRef = push(ordersRef);
@@ -940,9 +1032,22 @@
           totalCups,
           totalPrice,
           note,
+          vs: variableSymbol,
+          paid: false,
           done: false,
           createdAtClient: Date.now()
         });
+
+        // Vykreslení QR platby
+        document.getElementById('qrAmountBadge').textContent = `${totalPrice} Kč`;
+        document.getElementById('qrVsDisplay').textContent = variableSymbol;
+        const spdString = buildSpdPayload({
+          amount: totalPrice,
+          vs: variableSymbol,
+          room,
+          customerName
+        });
+        renderQrCode(spdString);
 
         const itemsHtml = selected.map((s) => `<div>${s.qty}× ${escapeHtml(s.name)} — ${s.subtotal} Kč</div>`).join('');
         document.getElementById('receiptBox').innerHTML = `
@@ -975,11 +1080,37 @@
 
         document.getElementById('orderFormCard').classList.add('hidden');
         document.getElementById('orderSuccessCard').classList.remove('hidden');
-        showToast('Objednávka byla úspěšně odeslána!');
+        showToast('Objednávka vytvořena, uhraď prosím QR kód.');
       } catch (err) {
         console.error('Chyba při ukládání objednávky:', err);
-        showFormError('Nepodařilo se uložit objednávku. Zkontroluj připojení nebo pravidla databáze.');
+        showFormError('Nepodařilo se uložit objednávku. Zkontroluj připojení k internetu.');
         refreshOrderSummaryAndButton();
+      }
+    });
+
+    function copyTextFallback(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Kopírování se nezdařilo');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    document.getElementById('copyAccountBtn').addEventListener('click', () => {
+      copyTextFallback(BANK_ACCOUNT_DISPLAY, 'Číslo účtu zkopírováno');
+    });
+
+    document.getElementById('copyVsBtn').addEventListener('click', () => {
+      if (lastGeneratedVs) {
+        copyTextFallback(lastGeneratedVs, 'Variabilní symbol zkopírován');
       }
     });
 
@@ -1070,22 +1201,30 @@
       showToast('Přehled uzamčen');
     });
 
-    const filterPendingBtn = document.getElementById('filterPendingBtn');
+    const filterPaidBtn = document.getElementById('filterPaidBtn');
+    const filterUnpaidBtn = document.getElementById('filterUnpaidBtn');
     const filterAllBtn = document.getElementById('filterAllBtn');
 
-    filterPendingBtn.addEventListener('click', () => {
-      currentFilter = 'pending';
-      filterPendingBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer';
-      filterAllBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
-      renderBaristaDashboard();
-    });
+    function setFilterTab(filterName) {
+      currentFilter = filterName;
+      filterPaidBtn.className = filterName === 'paid'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-700 text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
 
-    filterAllBtn.addEventListener('click', () => {
-      currentFilter = 'all';
-      filterAllBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer';
-      filterPendingBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
+      filterUnpaidBtn.className = filterName === 'unpaid'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-600 text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
+
+      filterAllBtn.className = filterName === 'all'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-espresso text-white transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer';
+
       renderBaristaDashboard();
-    });
+    }
+
+    filterPaidBtn.addEventListener('click', () => setFilterTab('paid'));
+    filterUnpaidBtn.addEventListener('click', () => setFilterTab('unpaid'));
+    filterAllBtn.addEventListener('click', () => setFilterTab('all'));
 
     function getChronologicalOrders() {
       return [...allOrders].sort((a, b) => {
@@ -1099,15 +1238,18 @@
 
     function renderBaristaDashboard() {
       const sorted = getChronologicalOrders();
-      const pendingOrders = sorted.filter((o) => !o.done);
+      const paidOrders = sorted.filter((o) => Boolean(o.paid));
+      const paidPendingOrders = paidOrders.filter((o) => !o.done);
+      const unpaidOrders = sorted.filter((o) => !o.paid);
 
-      const pendingCups = pendingOrders.reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
-      const totalRevenue = sorted.reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+      const paidPendingCups = paidPendingOrders.reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
+      const paidRevenue = paidOrders.reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
 
-      document.getElementById('statPendingCups').textContent = `${pendingCups} ks`;
-      document.getElementById('statTotalRevenue').textContent = `${totalRevenue} Kč`;
-      document.getElementById('statOrderCount').textContent = `${pendingOrders.length} / ${sorted.length}`;
+      document.getElementById('statPendingCups').textContent = `${paidPendingCups} ks`;
+      document.getElementById('statTotalRevenue').textContent = `${paidRevenue} Kč`;
+      document.getElementById('statUnpaidCount').textContent = `${unpaidOrders.length}`;
 
+      // Souhrn výroby jen ze zaplacených nevyřízených objednávek
       const brewCounts = {
         'Latte': 0,
         'Flat white': 0,
@@ -1115,7 +1257,7 @@
         'Nesquik': 0
       };
 
-      pendingOrders.forEach((order) => {
+      paidPendingOrders.forEach((order) => {
         if (Array.isArray(order.items)) {
           order.items.forEach((it) => {
             if (Object.prototype.hasOwnProperty.call(brewCounts, it.name)) {
@@ -1132,18 +1274,27 @@
         </div>
       `).join('');
 
-      const displayedOrders = currentFilter === 'pending' ? pendingOrders : sorted;
+      let displayedOrders = sorted;
+      if (currentFilter === 'paid') {
+        displayedOrders = paidOrders;
+      } else if (currentFilter === 'unpaid') {
+        displayedOrders = unpaidOrders;
+      }
+
       const listContainer = document.getElementById('ordersListContainer');
 
       if (displayedOrders.length === 0) {
+        const emptyTitle =
+          currentFilter === 'paid' ? 'Žádné zaplacené objednávky' :
+          currentFilter === 'unpaid' ? 'Žádné nezaplacené objednávky' :
+          'Zatím žádné objednávky';
+
         listContainer.innerHTML = `
           <div class="bg-white border border-dashed border-borderSoft rounded-3xl p-8 text-center">
             <div class="text-3xl mb-2">☕</div>
-            <p class="font-extrabold text-espresso">
-              ${currentFilter === 'pending' ? 'Žádné nevyřízené objednávky' : 'Zatím žádné objednávky'}
-            </p>
+            <p class="font-extrabold text-espresso">${emptyTitle}</p>
             <p class="text-xs text-[#6E584B] mt-1">
-              Nové objednávky od studentů se zde zobrazí automaticky v reálném čase.
+              Nové objednávky se propisují v reálném čase.
             </p>
           </div>
         `;
@@ -1151,12 +1302,13 @@
       }
 
       listContainer.innerHTML = displayedOrders.map((order) => {
+        const isPaid = Boolean(order.paid);
         const itemsText = Array.isArray(order.items)
           ? order.items.map((it) => `${it.qty}× ${escapeHtml(it.name)}`).join(' • ')
           : '';
 
         return `
-          <div class="bg-white border-2 ${order.done ? 'border-borderSoft opacity-65' : 'border-borderSoft'} rounded-3xl p-4 shadow-xs transition">
+          <div class="bg-white border-2 ${isPaid ? (order.done ? 'border-borderSoft opacity-65' : 'border-emerald-300') : 'border-amber-300'} rounded-3xl p-4 shadow-xs transition">
             <div class="flex items-start justify-between gap-2 mb-2.5">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-3 py-1 rounded-xl bg-espresso text-white text-sm font-black tracking-wide">
@@ -1170,34 +1322,62 @@
                 </span>
               </div>
 
-              <span class="px-2.5 py-1 rounded-xl bg-cream border border-borderSoft text-sm font-black text-espresso shrink-0">
-                ${Number(order.totalPrice) || 0} Kč
-              </span>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="px-2.5 py-1 rounded-xl bg-cream border border-borderSoft text-sm font-black text-espresso">
+                  ${Number(order.totalPrice) || 0} Kč
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                  isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                }">
+                  ${isPaid ? '✓ Zaplaceno' : '⏳ Čeká na platbu'}
+                </span>
+              </div>
             </div>
 
             <div class="text-base font-extrabold text-espresso mb-2 ${order.done ? 'line-through text-[#6E584B]' : ''}">
               ${itemsText}
             </div>
 
-            ${order.note ? `
-              <div class="inline-block bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-xl mb-3">
-                📝 ${escapeHtml(order.note)}
-              </div>
-            ` : ''}
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              ${order.vs ? `
+                <span class="text-[11px] font-bold text-[#6E584B] bg-cream px-2.5 py-1 rounded-lg border border-borderSoft">
+                  VS: ${escapeHtml(order.vs)}
+                </span>
+              ` : ''}
+              ${order.note ? `
+                <span class="bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg">
+                  📝 ${escapeHtml(order.note)}
+                </span>
+              ` : ''}
+            </div>
 
-            <div class="flex items-center justify-end gap-2 pt-2.5 border-t border-borderSoft">
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2.5 border-t border-borderSoft">
+              <button
+                type="button"
+                data-action="toggle-paid"
+                data-id="${order.id}"
+                data-paid="${isPaid ? '1' : '0'}"
+                class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                  isPaid
+                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                    : 'bg-amber-500 text-white hover:bg-amber-600 shadow-xs'
+                }"
+              >
+                ${isPaid ? '💰 Zaplaceno (zrušit)' : '💰 Potvrdit platbu'}
+              </button>
+
               <button
                 type="button"
                 data-action="toggle-done"
                 data-id="${order.id}"
                 data-done="${order.done ? '1' : '0'}"
-                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
                   order.done
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700'
                     : 'bg-cream border border-borderSoft text-espresso hover:bg-creamDark'
                 }"
               >
-                ${order.done ? '✓ Doručeno' : 'Vyřízeno / Doručeno'}
+                ${order.done ? '✓ Doručeno' : 'Doručeno'}
               </button>
 
               <button
@@ -1223,7 +1403,12 @@
       const orderId = btn.dataset.id;
 
       try {
-        if (action === 'toggle-done') {
+        if (action === 'toggle-paid') {
+          const isCurrentlyPaid = btn.dataset.paid === '1';
+          const itemRef = ref(db, `kavarna_vsmt_orders/${orderId}`);
+          await update(itemRef, { paid: !isCurrentlyPaid });
+          showToast(!isCurrentlyPaid ? 'Platba potvrzena — zařazeno k přípravě' : 'Označeno jako nezaplacené');
+        } else if (action === 'toggle-done') {
           const isCurrentlyDone = btn.dataset.done === '1';
           const itemRef = ref(db, `kavarna_vsmt_orders/${orderId}`);
           await update(itemRef, { done: !isCurrentlyDone });
@@ -1267,9 +1452,9 @@
     });
 
     document.getElementById('copyToClipboardBtn').addEventListener('click', () => {
-      const active = getChronologicalOrders().filter((o) => !o.done);
-      if (active.length === 0) {
-        showToast('Žádné aktivní objednávky ke zkopírování');
+      const activePaid = getChronologicalOrders().filter((o) => o.paid && !o.done);
+      if (activePaid.length === 0) {
+        showToast('Žádné zaplacené aktivní objednávky ke zkopírování');
         return;
       }
 
@@ -1277,7 +1462,7 @@
       let totalCups = 0;
       let totalRev = 0;
 
-      const lines = active.map((o) => {
+      const lines = activePaid.map((o) => {
         totalCups += Number(o.totalCups) || 0;
         totalRev += Number(o.totalPrice) || 0;
         const itemStr = (o.items || []).map((it) => {
@@ -1296,24 +1481,12 @@
         .join('\n');
 
       const textToCopy =
-        `☕ KAVÁRNA VSMT • Pokoj 132 (Aktivní objednávky)\n` +
-        `Celkem: ${totalCups} ks | Tržba: ${totalRev} Kč\n\n` +
+        `☕ KAVÁRNA VSMT • Pokoj 132 (Zaplacené objednávky)\n` +
+        `Celkem: ${totalCups} ks | Zaplaceno: ${totalRev} Kč\n\n` +
         `CO UVAŘIT CELKEM:\n${brewSummary}\n\n` +
         `ROZVOZ PODLE ČASU:\n${lines.join('\n')}`;
 
-      const textarea = document.createElement('textarea');
-      textarea.value = textToCopy;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Souhrn zkopírován do schránky!');
-      } catch (err) {
-        showToast('Kopírování se nezdařilo');
-      }
-      document.body.removeChild(textarea);
+      copyTextFallback(textToCopy, 'Souhrn zaplacených zkopírován!');
     });
 
     function askConfirmation(title, message) {
