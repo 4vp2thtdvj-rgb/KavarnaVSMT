@@ -570,7 +570,7 @@
               id="filterUnpaidBtn"
               class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-[#6E584B] hover:text-espresso transition cursor-pointer"
             >
-              Čeká na platbu
+              Čeká na platbu (<span id="filterUnpaidBadge">0</span>)
             </button>
             <button
               type="button"
@@ -711,7 +711,7 @@
           (error) => {
             console.error('Chyba Realtime Database:', error);
             setSyncState('error', 'Chyba připojení');
-            showToast('Nepodařilo se spojit s databází.');
+            showToast('Chyba čtení z databáze: ' + (error.code || error.message));
           }
         );
       } catch (err) {
@@ -739,15 +739,22 @@
     function renderQrCode(spdText) {
       const container = document.getElementById('qrPaymentCanvas');
       container.innerHTML = '';
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(container, {
-          text: spdText,
-          width: 210,
-          height: 210,
-          colorDark: '#2C1E16',
-          colorLight: '#FFFFFF',
-          correctLevel: QRCode.CorrectLevel.M
-        });
+      try {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(container, {
+            text: spdText,
+            width: 210,
+            height: 210,
+            colorDark: '#2C1E16',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          container.innerHTML = '<div class="text-xs font-bold text-[#6E584B] p-3">QR kód se nepodařilo načíst, použij prosím číslo účtu níže.</div>';
+        }
+      } catch (qrErr) {
+        console.error('Chyba vykreslení QR:', qrErr);
+        container.innerHTML = '<div class="text-xs font-bold text-[#6E584B] p-3">Použij prosím platební údaje níže.</div>';
       }
     }
 
@@ -790,7 +797,6 @@
     tabBaristaBtn.addEventListener('click', activateBaristaTab);
 
     function updateNavBadge() {
-      // Počet zaplacených a dosud nedoručených káv
       const paidPendingCups = allOrders
         .filter((o) => o.paid && !o.done)
         .reduce((sum, o) => sum + (Number(o.totalCups) || 0), 0);
@@ -1013,14 +1019,13 @@
       const totalCups = selected.reduce((sum, s) => sum + s.qty, 0);
       const totalPrice = selected.reduce((sum, s) => sum + s.subtotal, 0);
 
-      // Variabilní symbol: číslo pokoje + 4 náhodné číslice (max 10 číslic)
       const roomDigits = room.replace(/\D/g, '').slice(0, 4) || '132';
       const randSuffix = String(Math.floor(1000 + Math.random() * 9000));
       const variableSymbol = `${roomDigits}${randSuffix}`.slice(0, 10);
       lastGeneratedVs = variableSymbol;
 
       submitOrderBtn.disabled = true;
-      submitOrderBtn.textContent = 'Generuji QR platbu…';
+      submitOrderBtn.textContent = 'Odesílám objednávku…';
 
       try {
         const newOrderRef = push(ordersRef);
@@ -1038,7 +1043,6 @@
           createdAtClient: Date.now()
         });
 
-        // Vykreslení QR platby
         document.getElementById('qrAmountBadge').textContent = `${totalPrice} Kč`;
         document.getElementById('qrVsDisplay').textContent = variableSymbol;
         const spdString = buildSpdPayload({
@@ -1083,7 +1087,8 @@
         showToast('Objednávka vytvořena, uhraď prosím QR kód.');
       } catch (err) {
         console.error('Chyba při ukládání objednávky:', err);
-        showFormError('Nepodařilo se uložit objednávku. Zkontroluj připojení k internetu.');
+        const detail = err && (err.code || err.message) ? ` (${err.code || err.message})` : '';
+        showFormError(`Nepodařilo se uložit objednávku${detail}. Zkontroluj Pravidla v Realtime Database (.write: true).`);
         refreshOrderSummaryAndButton();
       }
     });
@@ -1248,8 +1253,8 @@
       document.getElementById('statPendingCups').textContent = `${paidPendingCups} ks`;
       document.getElementById('statTotalRevenue').textContent = `${paidRevenue} Kč`;
       document.getElementById('statUnpaidCount').textContent = `${unpaidOrders.length}`;
+      document.getElementById('filterUnpaidBadge').textContent = `${unpaidOrders.length}`;
 
-      // Souhrn výroby jen ze zaplacených nevyřízených objednávek
       const brewCounts = {
         'Latte': 0,
         'Flat white': 0,
@@ -1289,13 +1294,16 @@
           currentFilter === 'unpaid' ? 'Žádné nezaplacené objednávky' :
           'Zatím žádné objednávky';
 
+        const emptyHint =
+          currentFilter === 'paid' && unpaidOrders.length > 0
+            ? `Máš ${unpaidOrders.length} objednávek v záložce „Čeká na platbu“ – po připsání platby je tam potvrď.`
+            : 'Nové objednávky se propisují v reálném čase.';
+
         listContainer.innerHTML = `
           <div class="bg-white border border-dashed border-borderSoft rounded-3xl p-8 text-center">
             <div class="text-3xl mb-2">☕</div>
             <p class="font-extrabold text-espresso">${emptyTitle}</p>
-            <p class="text-xs text-[#6E584B] mt-1">
-              Nové objednávky se propisují v reálném čase.
-            </p>
+            <p class="text-xs text-[#6E584B] mt-1">${emptyHint}</p>
           </div>
         `;
         return;
