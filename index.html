@@ -201,19 +201,19 @@
             </div>
 
             <div id="drinksCardsContainer" class="space-y-3">
-              <!-- 1. Latte -->
+              <!-- 1. Espresso -->
               <div
                 class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
-                data-id="latte"
+                data-id="espresso"
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-base font-extrabold text-espresso">Latte</span>
-                    <span id="badge-latte" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                    <span class="text-base font-extrabold text-espresso">Espresso</span>
+                    <span id="badge-espresso" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
                   </div>
-                  <p class="text-xs text-[#6E584B] mt-0.5">Jemné mléčné espresso s bohatou pěnou</p>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Silné, aromatické espresso s hustou cremou</p>
                   <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
-                    40 Kč
+                    45 Kč
                   </span>
                 </div>
 
@@ -221,67 +221,32 @@
                   <button
                     type="button"
                     data-step="minus"
-                    data-id="latte"
-                    aria-label="Odebrat Latte"
+                    data-id="espresso"
+                    aria-label="Odebrat Espresso"
                     class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
                   >−</button>
-                  <span id="qty-latte" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <span id="qty-espresso" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
                   <button
                     type="button"
                     data-step="plus"
-                    data-id="latte"
-                    aria-label="Přidat Latte"
+                    data-id="espresso"
+                    aria-label="Přidat Espresso"
                     class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
                   >+</button>
                 </div>
               </div>
 
-              <!-- 2. Flat white -->
+              <!-- 2. Americano -->
               <div
                 class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
-                data-id="flat-white"
+                data-id="americano"
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-base font-extrabold text-espresso">Flat white</span>
-                    <span id="badge-flat-white" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                    <span class="text-base font-extrabold text-espresso">Americano</span>
+                    <span id="badge-americano" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
                   </div>
-                  <p class="text-xs text-[#6E584B] mt-0.5">Intenzivní dvojité espresso se sametovým mlékem</p>
-                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
-                    40 Kč
-                  </span>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    data-step="minus"
-                    data-id="flat-white"
-                    aria-label="Odebrat Flat white"
-                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
-                  >−</button>
-                  <span id="qty-flat-white" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
-                  <button
-                    type="button"
-                    data-step="plus"
-                    data-id="flat-white"
-                    aria-label="Přidat Flat white"
-                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
-                  >+</button>
-                </div>
-              </div>
-
-              <!-- 3. KitKat -->
-              <div
-                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
-                data-id="kitkat"
-              >
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-base font-extrabold text-espresso">KitKat</span>
-                    <span id="badge-kitkat" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
-                  </div>
-                  <p class="text-xs text-[#6E584B] mt-0.5">Horký čokoládovo-oplatkový speciál</p>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Espresso prodloužené horkou vodou</p>
                   <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
                     50 Kč
                   </span>
@@ -291,32 +256,102 @@
                   <button
                     type="button"
                     data-step="minus"
-                    data-id="kitkat"
-                    aria-label="Odebrat KitKat"
+                    data-id="americano"
+                    aria-label="Odebrat Americano"
                     class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
                   >−</button>
-                  <span id="qty-kitkat" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <span id="qty-americano" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
                   <button
                     type="button"
                     data-step="plus"
-                    data-id="kitkat"
-                    aria-label="Přidat KitKat"
+                    data-id="americano"
+                    aria-label="Přidat Americano"
                     class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
                   >+</button>
                 </div>
               </div>
 
-              <!-- 4. Nesquik -->
+              <!-- 3. Cappuccino -->
               <div
                 class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
-                data-id="nesquik"
+                data-id="cappuccino"
               >
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-base font-extrabold text-espresso">Nesquik</span>
-                    <span id="badge-nesquik" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                    <span class="text-base font-extrabold text-espresso">Cappuccino</span>
+                    <span id="badge-cappuccino" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
                   </div>
-                  <p class="text-xs text-[#6E584B] mt-0.5">Sladké horké kakao pro pohodové ráno</p>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Vyvážené espresso s jemnou mléčnou pěnou</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    55 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="cappuccino"
+                    aria-label="Odebrat Cappuccino"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-cappuccino" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="cappuccino"
+                    aria-label="Přidat Cappuccino"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 4. Latte macchiato -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="latte-macchiato"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Latte macchiato</span>
+                    <span id="badge-latte-macchiato" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Vrstvené teplé mléko s espresso shotem a pěnou</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    60 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="latte-macchiato"
+                    aria-label="Odebrat Latte macchiato"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-latte-macchiato" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="latte-macchiato"
+                    aria-label="Přidat Latte macchiato"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 5. Kakao -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="kakao"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Kakao</span>
+                    <span id="badge-kakao" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Horké mléčné kakao pro pohodové ráno</p>
                   <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
                     50 Kč
                   </span>
@@ -326,16 +361,16 @@
                   <button
                     type="button"
                     data-step="minus"
-                    data-id="nesquik"
-                    aria-label="Odebrat Nesquik"
+                    data-id="kakao"
+                    aria-label="Odebrat Kakao"
                     class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
                   >−</button>
-                  <span id="qty-nesquik" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <span id="qty-kakao" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
                   <button
                     type="button"
                     data-step="plus"
-                    data-id="nesquik"
-                    aria-label="Přidat Nesquik"
+                    data-id="kakao"
+                    aria-label="Přidat Kakao"
                     class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
                   >+</button>
                 </div>
@@ -548,7 +583,7 @@
             </span>
             <span class="text-xs text-[#DFD2C3]">Potvrzené platby</span>
           </div>
-          <div id="brewBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="brewBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
         <!-- Filtry a hlavička seznamu -->
@@ -643,18 +678,20 @@
     const BARISTA_PIN = '1368';
 
     const MENU = [
-      { id: 'latte', name: 'Latte', price: 40 },
-      { id: 'flat-white', name: 'Flat white', price: 40 },
-      { id: 'kitkat', name: 'KitKat', price: 50 },
-      { id: 'nesquik', name: 'Nesquik', price: 50 }
+      { id: 'espresso', name: 'Espresso', price: 45 },
+      { id: 'americano', name: 'Americano', price: 50 },
+      { id: 'cappuccino', name: 'Cappuccino', price: 55 },
+      { id: 'latte-macchiato', name: 'Latte macchiato', price: 60 },
+      { id: 'kakao', name: 'Kakao', price: 50 }
     ];
 
     // --- STAV APLIKACE ---
     const cart = {
-      'latte': 0,
-      'flat-white': 0,
-      'kitkat': 0,
-      'nesquik': 0
+      'espresso': 0,
+      'americano': 0,
+      'cappuccino': 0,
+      'latte-macchiato': 0,
+      'kakao': 0
     };
 
     let allOrders = [];
@@ -1256,10 +1293,11 @@
       document.getElementById('filterUnpaidBadge').textContent = `${unpaidOrders.length}`;
 
       const brewCounts = {
-        'Latte': 0,
-        'Flat white': 0,
-        'KitKat': 0,
-        'Nesquik': 0
+        'Espresso': 0,
+        'Americano': 0,
+        'Cappuccino': 0,
+        'Latte macchiato': 0,
+        'Kakao': 0
       };
 
       paidPendingOrders.forEach((order) => {
@@ -1466,7 +1504,13 @@
         return;
       }
 
-      const brewCounts = { 'Latte': 0, 'Flat white': 0, 'KitKat': 0, 'Nesquik': 0 };
+      const brewCounts = {
+        'Espresso': 0,
+        'Americano': 0,
+        'Cappuccino': 0,
+        'Latte macchiato': 0,
+        'Kakao': 0
+      };
       let totalCups = 0;
       let totalRev = 0;
 
