@@ -117,7 +117,7 @@
       <div id="orderFormCard" class="bg-white border border-borderSoft rounded-3xl p-5 sm:p-6 shadow-sm">
         <div class="mb-5">
           <h2 class="text-xl font-extrabold text-espresso">Nová objednávka</h2>
-          <p class="text-sm text-[#6E584B] mt-0.5">Vyplň údaje, naklikej si nápoje a po odeslání uhraď přes QR kód.</p>
+          <p class="text-sm text-[#6E584B] mt-0.5">Vyplň údaje, naklikej si nápoje, příplatky i datum a po odeslání uhraď přes QR kód.</p>
         </div>
 
         <form id="orderForm" novalidate class="space-y-5">
@@ -151,38 +151,64 @@
             </div>
           </div>
 
-          <!-- Čas doručení + rychlé předvolby -->
-          <div>
-            <label for="inputTime" class="block text-sm font-bold text-espresso mb-1.5">
-              Čas doručení <span class="text-caramel">*</span>
-            </label>
+          <!-- Den / Datum a Čas doručení -->
+          <div class="space-y-3">
+            <div>
+              <label for="inputDate" class="block text-sm font-bold text-espresso mb-1.5">
+                Den a čas doručení <span class="text-caramel">*</span>
+              </label>
 
-            <div class="flex flex-wrap gap-2 mb-2.5">
-              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="05:50">
-                05:50
-              </button>
-              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-caramel bg-caramel text-white transition cursor-pointer" data-time="06:00">
-                06:00
-              </button>
-              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="06:15">
-                06:15
-              </button>
-              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="06:25">
-                06:25
-              </button>
-              <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="14:30" data-label="Po škole">
-                Po škole
-              </button>
+              <!-- Rychlé volby dne -->
+              <div class="flex flex-wrap gap-2 mb-2.5">
+                <button type="button" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-caramel bg-caramel text-white transition cursor-pointer" data-day-offset="0">
+                  Dnes
+                </button>
+                <button type="button" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-day-offset="1">
+                  Zítra
+                </button>
+                <button type="button" class="day-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-day-offset="2">
+                  Pozítří
+                </button>
+              </div>
+
+              <!-- Datum + Čas vedle sebe -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <input
+                  type="date"
+                  id="inputDate"
+                  required
+                  class="px-3.5 py-2.5 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-bold text-sm focus:outline-none focus:border-caramel focus:bg-white transition"
+                />
+                <input
+                  type="time"
+                  id="inputTime"
+                  value="06:00"
+                  required
+                  class="w-36 px-3.5 py-2.5 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-bold text-sm focus:outline-none focus:border-caramel focus:bg-white transition"
+                />
+                <span id="dateDayBadge" class="px-2.5 py-1 rounded-xl bg-creamDark text-espresso text-xs font-extrabold"></span>
+              </div>
             </div>
 
-            <div class="flex items-center gap-3">
-              <input
-                type="time"
-                id="inputTime"
-                value="06:00"
-                required
-                class="w-40 px-4 py-2.5 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-bold focus:outline-none focus:border-caramel focus:bg-white transition"
-              />
+            <!-- Rychlé předvolby času -->
+            <div>
+              <div class="flex flex-wrap gap-2 mb-1.5">
+                <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="05:50">
+                  05:50
+                </button>
+                <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-caramel bg-caramel text-white transition cursor-pointer" data-time="06:00">
+                  06:00
+                </button>
+                <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="06:15">
+                  06:15
+                </button>
+                <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="06:25">
+                  06:25
+                </button>
+                <button type="button" class="time-preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer" data-time="14:30" data-label="Po škole">
+                  Po škole
+                </button>
+              </div>
               <span id="timeHintText" class="text-xs font-semibold text-[#6E584B]">
                 Ranní rozvoz
               </span>
@@ -375,6 +401,105 @@
                   >+</button>
                 </div>
               </div>
+
+              <!-- 6. Čaj -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="caj"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Čaj</span>
+                    <span id="badge-caj" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Horký čaj pro zahřátí</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    25 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="caj"
+                    aria-label="Odebrat Čaj"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-caj" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="caj"
+                    aria-label="Přidat Čaj"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Příplatky (Šlehačka +5 Kč, Skořice +5 Kč) -->
+          <div>
+            <div class="mb-2">
+              <label class="block text-sm font-bold text-espresso">
+                Příplatky <span class="font-normal text-[#6E584B]">(volitelné)</span>
+              </label>
+              <p class="text-xs text-[#6E584B] mt-0.5">
+                Nastav počet porcí příplatku pro objednávku.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Šlehačka +5 Kč -->
+              <div id="addon-card-slehacka" class="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-borderSoft bg-cream/50 transition">
+                <div>
+                  <div class="text-sm font-extrabold text-espresso">Šlehačka</div>
+                  <div class="text-xs font-bold text-caramel">+5 Kč / ks</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-addon-step="minus"
+                    data-addon="slehacka"
+                    aria-label="Odebrat šlehačku"
+                    class="w-9 h-9 rounded-xl border-2 border-borderSoft bg-white text-espresso text-lg font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="addon-qty-slehacka" class="w-6 text-center text-base font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-addon-step="plus"
+                    data-addon="slehacka"
+                    aria-label="Přidat šlehačku"
+                    class="addon-plus-btn w-9 h-9 rounded-xl bg-espresso text-white text-lg font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- Skořice +5 Kč -->
+              <div id="addon-card-skorice" class="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-borderSoft bg-cream/50 transition">
+                <div>
+                  <div class="text-sm font-extrabold text-espresso">Skořice</div>
+                  <div class="text-xs font-bold text-caramel">+5 Kč / ks</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    data-addon-step="minus"
+                    data-addon="skorice"
+                    aria-label="Odebrat skořici"
+                    class="w-9 h-9 rounded-xl border-2 border-borderSoft bg-white text-espresso text-lg font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="addon-qty-skorice" class="w-6 text-center text-base font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-addon-step="plus"
+                    data-addon="skorice"
+                    aria-label="Přidat skořici"
+                    class="addon-plus-btn w-9 h-9 rounded-xl bg-espresso text-white text-lg font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -384,7 +509,7 @@
               Souhrn objednávky
             </div>
             <div id="liveSummaryEmpty" class="text-sm text-[#8A7568] italic">
-              Zatím nemáš vybraný žádný nápoj. Klikni na + u zvolené kávy.
+              Zatím nemáš vybraný žádný nápoj. Klikni na + u zvolené kávy nebo čaje.
             </div>
             <div id="liveSummaryFilled" class="hidden">
               <div id="liveSummaryItems" class="space-y-1.5 pb-3 mb-3 border-b border-dashed border-borderSoft text-sm font-semibold text-espresso"></div>
@@ -403,7 +528,7 @@
             <input
               type="text"
               id="inputNote"
-              placeholder="Bez cukru, navíc mléko, zaklepat potichu…"
+              placeholder="Bez cukru, 1× cukr, navíc mléko, zaklepat potichu…"
               class="w-full px-4 py-3 rounded-2xl border-2 border-borderSoft bg-cream/60 text-espresso font-medium placeholder:text-[#9D897B] focus:outline-none focus:border-caramel focus:bg-white transition"
             />
             <div class="flex flex-wrap gap-1.5 mt-2">
@@ -562,7 +687,7 @@
         <!-- Horní souhrnné karty -->
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Zaplacené kávy</div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E584B]">Zaplacené nápoje</div>
             <div id="statPendingCups" class="text-xl sm:text-2xl font-black text-espresso mt-0.5">0 ks</div>
           </div>
           <div class="bg-white border border-borderSoft rounded-2xl p-3.5 shadow-xs">
@@ -579,7 +704,7 @@
         <div class="bg-espresso text-white rounded-3xl p-4 sm:p-5 shadow-md">
           <div class="flex items-center justify-between gap-2 mb-3">
             <span class="text-xs font-extrabold uppercase tracking-wider text-caramel">
-              ☕ Co uvařit (jen zaplacené)
+              ☕ Co připravit (jen zaplacené)
             </span>
             <span class="text-xs text-[#DFD2C3]">Potvrzené platby</span>
           </div>
@@ -589,7 +714,7 @@
         <!-- Filtry a hlavička seznamu -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <h3 class="text-sm font-extrabold text-espresso">
-            Objednávky dle času
+            Objednávky dle data a času
           </h3>
 
           <div class="inline-flex bg-creamDark p-1 rounded-xl border border-borderSoft">
@@ -671,7 +796,7 @@
       onValue
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-    // --- KONFIGURACE DATABÁZE, ÚČTU, MENU A PINU ---
+    // --- KONFIGURACE DATABÁZE, ÚČTU, MENU, PŘÍPLATKŮ A PINU ---
     const FIREBASE_DB_URL = "https://fhsh-483c7-default-rtdb.europe-west1.firebasedatabase.app";
     const BANK_IBAN = "CZ7203000000000328135339";
     const BANK_ACCOUNT_DISPLAY = "328135339/0300";
@@ -682,7 +807,13 @@
       { id: 'americano', name: 'Americano', price: 50 },
       { id: 'cappuccino', name: 'Cappuccino', price: 55 },
       { id: 'latte-macchiato', name: 'Latte macchiato', price: 60 },
-      { id: 'kakao', name: 'Kakao', price: 50 }
+      { id: 'kakao', name: 'Kakao', price: 50 },
+      { id: 'caj', name: 'Čaj', price: 25 }
+    ];
+
+    const ADDONS = [
+      { id: 'slehacka', name: 'Šlehačka', price: 5 },
+      { id: 'skorice', name: 'Skořice', price: 5 }
     ];
 
     // --- STAV APLIKACE ---
@@ -691,7 +822,13 @@
       'americano': 0,
       'cappuccino': 0,
       'latte-macchiato': 0,
-      'kakao': 0
+      'kakao': 0,
+      'caj': 0
+    };
+
+    const addonCart = {
+      'slehacka': 0,
+      'skorice': 0
     };
 
     let allOrders = [];
@@ -755,6 +892,32 @@
         console.error('Chyba inicializace Firebase:', err);
         setSyncState('error', 'Chyba připojení');
       }
+    }
+
+    // --- POMOCNÉ FUNKCE PRO DATUM A ČAS ---
+    function formatLocalIsoDate(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function getCzechDayName(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = isoDateStr.split('-').map(Number);
+      if (parts.length !== 3) return '';
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const days = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+      return days[d.getDay()] || '';
+    }
+
+    function formatCzechShortDate(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return isoDateStr;
+      return `${Number(parts[2])}.${Number(parts[1])}.${parts[0]}`;
     }
 
     // --- GENEROVÁNÍ ČESKÉHO SPD QR ŘETĚZCE ---
@@ -849,13 +1012,59 @@
     // --- LOGIKA ZÁLOŽKY "OBJEDNAT KÁVU" ---
     const inputName = document.getElementById('inputName');
     const inputRoom = document.getElementById('inputRoom');
+    const inputDate = document.getElementById('inputDate');
     const inputTime = document.getElementById('inputTime');
     const inputNote = document.getElementById('inputNote');
+    const dateDayBadge = document.getElementById('dateDayBadge');
     const timeHintText = document.getElementById('timeHintText');
     const submitOrderBtn = document.getElementById('submitOrderBtn');
     const formErrorBox = document.getElementById('formErrorBox');
 
+    const dayPresetButtons = document.querySelectorAll('.day-preset-btn');
     const timePresetButtons = document.querySelectorAll('.time-preset-btn');
+
+    function syncDateDayUI(dateVal) {
+      const todayStr = formatLocalIsoDate(0);
+      const tomorrowStr = formatLocalIsoDate(1);
+      const dayAfterStr = formatLocalIsoDate(2);
+      const dayName = getCzechDayName(dateVal);
+
+      if (dateVal === todayStr) {
+        dateDayBadge.textContent = `Dnes • ${dayName}`;
+      } else if (dateVal === tomorrowStr) {
+        dateDayBadge.textContent = `Zítra • ${dayName}`;
+      } else if (dateVal === dayAfterStr) {
+        dateDayBadge.textContent = `Pozítří • ${dayName}`;
+      } else if (dateVal) {
+        dateDayBadge.textContent = `${dayName} (${formatCzechShortDate(dateVal)})`;
+      } else {
+        dateDayBadge.textContent = '';
+      }
+
+      dayPresetButtons.forEach((btn) => {
+        const offset = Number(btn.dataset.dayOffset);
+        const matches = formatLocalIsoDate(offset) === dateVal;
+        if (matches) {
+          btn.className = 'day-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-caramel bg-caramel text-white transition cursor-pointer';
+        } else {
+          btn.className = 'day-preset-btn px-3 py-1.5 rounded-xl text-xs font-bold border-2 border-borderSoft bg-cream text-espresso hover:border-caramel/60 transition cursor-pointer';
+        }
+      });
+    }
+
+    dayPresetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const offset = Number(btn.dataset.dayOffset);
+        inputDate.value = formatLocalIsoDate(offset);
+        syncDateDayUI(inputDate.value);
+        refreshOrderSummaryAndButton();
+      });
+    });
+
+    inputDate.addEventListener('input', () => {
+      syncDateDayUI(inputDate.value);
+      refreshOrderSummaryAndButton();
+    });
 
     function syncTimePresets(timeVal, customLabel = null) {
       timePresetButtons.forEach((btn) => {
@@ -913,6 +1122,13 @@
       refreshOrderSummaryAndButton();
     }
 
+    function updateAddonQuantity(id, delta) {
+      const current = addonCart[id] || 0;
+      const next = Math.max(0, Math.min(10, current + delta));
+      addonCart[id] = next;
+      refreshOrderSummaryAndButton();
+    }
+
     document.getElementById('drinksCardsContainer').addEventListener('click', (e) => {
       const stepBtn = e.target.closest('button[data-step]');
       if (stepBtn) {
@@ -932,6 +1148,15 @@
       }
     });
 
+    document.addEventListener('click', (e) => {
+      const addonBtn = e.target.closest('button[data-addon-step]');
+      if (addonBtn) {
+        const id = addonBtn.dataset.addon;
+        const delta = addonBtn.dataset.addonStep === 'plus' ? 1 : -1;
+        updateAddonQuantity(id, delta);
+      }
+    });
+
     function getSelectedDrinks() {
       return MENU
         .filter((item) => (cart[item.id] || 0) > 0)
@@ -941,6 +1166,18 @@
           price: item.price,
           qty: cart[item.id],
           subtotal: item.price * cart[item.id]
+        }));
+    }
+
+    function getSelectedAddons() {
+      return ADDONS
+        .filter((ad) => (addonCart[ad.id] || 0) > 0)
+        .map((ad) => ({
+          id: ad.id,
+          name: ad.name,
+          price: ad.price,
+          qty: addonCart[ad.id],
+          subtotal: ad.price * addonCart[ad.id]
         }));
     }
 
@@ -983,6 +1220,35 @@
         }
       });
 
+      const selectedAddons = getSelectedAddons();
+      ADDONS.forEach((ad) => {
+        const qty = addonCart[ad.id] || 0;
+        totalPrice += qty * ad.price;
+
+        const qtyEl = document.getElementById(`addon-qty-${ad.id}`);
+        const cardEl = document.getElementById(`addon-card-${ad.id}`);
+        const plusBtn = cardEl?.querySelector('.addon-plus-btn');
+
+        if (qtyEl) qtyEl.textContent = qty;
+        if (cardEl) {
+          if (qty > 0) {
+            cardEl.classList.remove('border-borderSoft', 'bg-cream/50');
+            cardEl.classList.add('border-caramel', 'bg-white');
+            if (plusBtn) {
+              plusBtn.classList.remove('bg-espresso');
+              plusBtn.classList.add('bg-caramel');
+            }
+          } else {
+            cardEl.classList.add('border-borderSoft', 'bg-cream/50');
+            cardEl.classList.remove('border-caramel', 'bg-white');
+            if (plusBtn) {
+              plusBtn.classList.add('bg-espresso');
+              plusBtn.classList.remove('bg-caramel');
+            }
+          }
+        }
+      });
+
       const selected = getSelectedDrinks();
       const liveSummaryBox = document.getElementById('liveSummaryBox');
       const liveSummaryEmpty = document.getElementById('liveSummaryEmpty');
@@ -991,7 +1257,7 @@
       const liveSummaryCount = document.getElementById('liveSummaryCount');
       const liveSummaryTotal = document.getElementById('liveSummaryTotal');
 
-      if (selected.length === 0) {
+      if (selected.length === 0 && selectedAddons.length === 0) {
         liveSummaryBox.classList.remove('border-caramel', 'bg-white');
         liveSummaryBox.classList.add('border-borderSoft', 'bg-cream');
         liveSummaryEmpty.classList.remove('hidden');
@@ -1002,19 +1268,37 @@
         liveSummaryEmpty.classList.add('hidden');
         liveSummaryFilled.classList.remove('hidden');
 
-        liveSummaryItems.innerHTML = selected.map((s) => `
+        const drinkRows = selected.map((s) => `
           <div class="flex items-center justify-between">
             <span>${s.qty}× ${escapeHtml(s.name)}</span>
             <span class="font-extrabold text-espresso">${s.subtotal} Kč</span>
           </div>
-        `).join('');
+        `);
 
-        liveSummaryCount.textContent = `Celkem: ${totalCups} ks`;
+        const addonRows = selectedAddons.map((a) => `
+          <div class="flex items-center justify-between text-caramel">
+            <span>+ ${a.qty}× ${escapeHtml(a.name)}</span>
+            <span class="font-extrabold">+${a.subtotal} Kč</span>
+          </div>
+        `);
+
+        liveSummaryItems.innerHTML = [...drinkRows, ...addonRows].join('');
+
+        const addonCount = selectedAddons.reduce((sum, a) => sum + a.qty, 0);
+        const countLabel = addonCount > 0
+          ? `Nápojů: ${totalCups} ks (+${addonCount} příplatek)`
+          : `Celkem: ${totalCups} ks`;
+        liveSummaryCount.textContent = countLabel;
         liveSummaryTotal.textContent = `Celkem: ${totalPrice} Kč`;
       }
 
       submitOrderBtn.textContent = `Objednat a zobrazit QR platbu (${totalPrice} Kč)`;
-      const valid = totalCups > 0 && inputName.value.trim().length > 0 && inputRoom.value.trim().length > 0 && inputTime.value.trim().length > 0;
+      const valid =
+        totalCups > 0 &&
+        inputName.value.trim().length > 0 &&
+        inputRoom.value.trim().length > 0 &&
+        inputDate.value.trim().length > 0 &&
+        inputTime.value.trim().length > 0;
       submitOrderBtn.disabled = !valid;
     }
 
@@ -1025,9 +1309,11 @@
 
       const customerName = inputName.value.trim();
       const room = inputRoom.value.trim();
+      const deliveryDate = inputDate.value.trim();
       const deliveryTime = inputTime.value.trim();
       const note = inputNote.value.trim();
       const selected = getSelectedDrinks();
+      const selectedAddons = getSelectedAddons();
 
       if (!customerName) {
         showFormError('Vyplň prosím své jméno nebo přezdívku.');
@@ -1037,6 +1323,11 @@
       if (!room) {
         showFormError('Vyplň prosím číslo pokoje.');
         inputRoom.focus();
+        return;
+      }
+      if (!deliveryDate) {
+        showFormError('Vyber prosím den nebo datum doručení.');
+        inputDate.focus();
         return;
       }
       if (!deliveryTime) {
@@ -1054,7 +1345,9 @@
       }
 
       const totalCups = selected.reduce((sum, s) => sum + s.qty, 0);
-      const totalPrice = selected.reduce((sum, s) => sum + s.subtotal, 0);
+      const drinksPrice = selected.reduce((sum, s) => sum + s.subtotal, 0);
+      const addonsPrice = selectedAddons.reduce((sum, a) => sum + a.subtotal, 0);
+      const totalPrice = drinksPrice + addonsPrice;
 
       const roomDigits = room.replace(/\D/g, '').slice(0, 4) || '132';
       const randSuffix = String(Math.floor(1000 + Math.random() * 9000));
@@ -1069,8 +1362,10 @@
         await set(newOrderRef, {
           customerName,
           room,
+          deliveryDate,
           deliveryTime,
           items: selected.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
+          addons: selectedAddons.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
           totalCups,
           totalPrice,
           note,
@@ -1090,7 +1385,13 @@
         });
         renderQrCode(spdString);
 
+        const dayName = getCzechDayName(deliveryDate);
+        const formattedDate = `${dayName ? dayName + ' ' : ''}${formatCzechShortDate(deliveryDate)}`;
         const itemsHtml = selected.map((s) => `<div>${s.qty}× ${escapeHtml(s.name)} — ${s.subtotal} Kč</div>`).join('');
+        const addonsHtml = selectedAddons.length > 0
+          ? `<div class="text-caramel mt-1">${selectedAddons.map((a) => `+ ${a.qty}× ${escapeHtml(a.name)} (+${a.subtotal} Kč)`).join('<br>')}</div>`
+          : '';
+
         document.getElementById('receiptBox').innerHTML = `
           <div class="flex justify-between py-1 border-b border-borderSoft">
             <span class="text-[#6E584B]">Jméno:</span>
@@ -1101,12 +1402,12 @@
             <span class="font-bold text-espresso">Pokoj ${escapeHtml(room)}</span>
           </div>
           <div class="flex justify-between py-1 border-b border-borderSoft">
-            <span class="text-[#6E584B]">Čas doručení:</span>
-            <span class="font-extrabold text-caramel">${escapeHtml(deliveryTime)}</span>
+            <span class="text-[#6E584B]">Kdy doručit:</span>
+            <span class="font-extrabold text-caramel">${escapeHtml(formattedDate)} v ${escapeHtml(deliveryTime)}</span>
           </div>
           <div class="flex justify-between gap-4 py-1 border-b border-borderSoft">
             <span class="text-[#6E584B]">Nápoje (${totalCups} ks):</span>
-            <div class="text-right font-bold text-espresso">${itemsHtml}</div>
+            <div class="text-right font-bold text-espresso">${itemsHtml}${addonsHtml}</div>
           </div>
           ${note ? `
           <div class="flex justify-between gap-4 py-1 border-b border-borderSoft">
@@ -1163,6 +1464,9 @@
 
     document.getElementById('newOrderResetBtn').addEventListener('click', () => {
       Object.keys(cart).forEach((k) => { cart[k] = 0; });
+      Object.keys(addonCart).forEach((k) => { addonCart[k] = 0; });
+      inputDate.value = formatLocalIsoDate(0);
+      syncDateDayUI(inputDate.value);
       inputNote.value = '';
       formErrorBox.classList.add('hidden');
       refreshOrderSummaryAndButton();
@@ -1270,10 +1574,10 @@
 
     function getChronologicalOrders() {
       return [...allOrders].sort((a, b) => {
-        const timeA = a.deliveryTime || '99:99';
-        const timeB = b.deliveryTime || '99:99';
-        if (timeA < timeB) return -1;
-        if (timeA > timeB) return 1;
+        const keyA = `${a.deliveryDate || '9999-99-99'}T${a.deliveryTime || '99:99'}`;
+        const keyB = `${b.deliveryDate || '9999-99-99'}T${b.deliveryTime || '99:99'}`;
+        if (keyA < keyB) return -1;
+        if (keyA > keyB) return 1;
         return (a.createdAtClient || 0) - (b.createdAtClient || 0);
       });
     }
@@ -1297,7 +1601,13 @@
         'Americano': 0,
         'Cappuccino': 0,
         'Latte macchiato': 0,
-        'Kakao': 0
+        'Kakao': 0,
+        'Čaj': 0
+      };
+
+      const addonCounts = {
+        'Šlehačka': 0,
+        'Skořice': 0
       };
 
       paidPendingOrders.forEach((order) => {
@@ -1308,14 +1618,30 @@
             }
           });
         }
+        if (Array.isArray(order.addons)) {
+          order.addons.forEach((ad) => {
+            if (Object.prototype.hasOwnProperty.call(addonCounts, ad.name)) {
+              addonCounts[ad.name] += Number(ad.qty) || 0;
+            }
+          });
+        }
       });
 
-      document.getElementById('brewBreakdownGrid').innerHTML = Object.entries(brewCounts).map(([drinkName, count]) => `
+      const drinkCardsHtml = Object.entries(brewCounts).map(([drinkName, count]) => `
         <div class="bg-espressoLight border border-white/10 rounded-2xl px-3 py-2.5 flex items-center justify-between">
           <span class="text-xs sm:text-sm font-bold text-[#F1EAE0]">${escapeHtml(drinkName)}</span>
           <span class="text-sm sm:text-base font-black ${count > 0 ? 'text-caramel' : 'text-[#9D897B]'}">${count} ks</span>
         </div>
       `).join('');
+
+      const addonCardsHtml = Object.entries(addonCounts).map(([addonName, count]) => `
+        <div class="bg-espressoLight/70 border border-caramel/30 rounded-2xl px-3 py-2 flex items-center justify-between">
+          <span class="text-xs font-bold text-[#F1EAE0]">+ ${escapeHtml(addonName)}</span>
+          <span class="text-xs sm:text-sm font-black ${count > 0 ? 'text-amber-300' : 'text-[#9D897B]'}">${count} ks</span>
+        </div>
+      `).join('');
+
+      document.getElementById('brewBreakdownGrid').innerHTML = drinkCardsHtml + addonCardsHtml;
 
       let displayedOrders = sorted;
       if (currentFilter === 'paid') {
@@ -1352,11 +1678,23 @@
         const itemsText = Array.isArray(order.items)
           ? order.items.map((it) => `${it.qty}× ${escapeHtml(it.name)}`).join(' • ')
           : '';
+        const addonsText = Array.isArray(order.addons) && order.addons.length > 0
+          ? order.addons.map((ad) => `+ ${ad.qty}× ${escapeHtml(ad.name)}`).join(' • ')
+          : '';
+
+        const dateBadgeText = order.deliveryDate
+          ? `${getCzechDayName(order.deliveryDate)} ${formatCzechShortDate(order.deliveryDate)}`
+          : '';
 
         return `
           <div class="bg-white border-2 ${isPaid ? (order.done ? 'border-borderSoft opacity-65' : 'border-emerald-300') : 'border-amber-300'} rounded-3xl p-4 shadow-xs transition">
             <div class="flex items-start justify-between gap-2 mb-2.5">
               <div class="flex items-center gap-2 flex-wrap">
+                ${dateBadgeText ? `
+                  <span class="px-2.5 py-1 rounded-xl bg-creamDark text-espresso text-xs font-extrabold">
+                    ${escapeHtml(dateBadgeText)}
+                  </span>
+                ` : ''}
                 <span class="px-3 py-1 rounded-xl bg-espresso text-white text-sm font-black tracking-wide">
                   ${escapeHtml(order.deliveryTime || '--:--')}
                 </span>
@@ -1380,9 +1718,14 @@
               </div>
             </div>
 
-            <div class="text-base font-extrabold text-espresso mb-2 ${order.done ? 'line-through text-[#6E584B]' : ''}">
+            <div class="text-base font-extrabold text-espresso mb-1 ${order.done ? 'line-through text-[#6E584B]' : ''}">
               ${itemsText}
             </div>
+            ${addonsText ? `
+              <div class="text-xs font-extrabold text-caramel mb-2">
+                ${addonsText}
+              </div>
+            ` : '<div class="mb-1"></div>'}
 
             <div class="flex flex-wrap items-center gap-2 mb-2.5">
               ${order.vs ? `
@@ -1509,7 +1852,12 @@
         'Americano': 0,
         'Cappuccino': 0,
         'Latte macchiato': 0,
-        'Kakao': 0
+        'Kakao': 0,
+        'Čaj': 0
+      };
+      const addonCounts = {
+        'Šlehačka': 0,
+        'Skořice': 0
       };
       let totalCups = 0;
       let totalRev = 0;
@@ -1523,20 +1871,35 @@
           }
           return `${it.qty}× ${it.name}`;
         }).join(', ');
+
+        const addonStr = Array.isArray(o.addons) && o.addons.length > 0
+          ? ' + ' + o.addons.map((ad) => {
+              if (Object.prototype.hasOwnProperty.call(addonCounts, ad.name)) {
+                addonCounts[ad.name] += Number(ad.qty) || 0;
+              }
+              return `${ad.qty}× ${ad.name}`;
+            }).join(', ')
+          : '';
+
+        const datePart = o.deliveryDate ? `${formatCzechShortDate(o.deliveryDate)} ` : '';
         const notePart = o.note ? ` [${o.note}]` : '';
-        return `• ${o.deliveryTime} | Pokoj ${o.room} (${o.customerName}): ${itemStr}${notePart} — ${o.totalPrice} Kč`;
+        return `• ${datePart}${o.deliveryTime} | Pokoj ${o.room} (${o.customerName}): ${itemStr}${addonStr}${notePart} — ${o.totalPrice} Kč`;
       });
 
-      const brewSummary = Object.entries(brewCounts)
-        .filter(([, count]) => count > 0)
-        .map(([name, count]) => `- ${name}: ${count} ks`)
-        .join('\n');
+      const brewSummary = [
+        ...Object.entries(brewCounts)
+          .filter(([, count]) => count > 0)
+          .map(([name, count]) => `- ${name}: ${count} ks`),
+        ...Object.entries(addonCounts)
+          .filter(([, count]) => count > 0)
+          .map(([name, count]) => `- + ${name}: ${count} ks`)
+      ].join('\n');
 
       const textToCopy =
         `☕ KAVÁRNA VSMT • Pokoj 132 (Zaplacené objednávky)\n` +
         `Celkem: ${totalCups} ks | Zaplaceno: ${totalRev} Kč\n\n` +
-        `CO UVAŘIT CELKEM:\n${brewSummary}\n\n` +
-        `ROZVOZ PODLE ČASU:\n${lines.join('\n')}`;
+        `CO PŘIPRAVIT CELKEM:\n${brewSummary}\n\n` +
+        `ROZVOZ PODLE DATA A ČASU:\n${lines.join('\n')}`;
 
       copyTextFallback(textToCopy, 'Souhrn zaplacených zkopírován!');
     });
@@ -1589,6 +1952,8 @@
         .replace(/'/g, '&#039;');
     }
 
+    inputDate.value = formatLocalIsoDate(0);
+    syncDateDayUI(inputDate.value);
     refreshOrderSummaryAndButton();
     initFirebase();
   </script>
