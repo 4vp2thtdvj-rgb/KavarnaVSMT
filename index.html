@@ -367,7 +367,77 @@
                 </div>
               </div>
 
-              <!-- 5. Kakao -->
+              <!-- 5. Ledová káva -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="ledova-kava"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Ledová káva</span>
+                    <span id="badge-ledova-kava" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Káva s ledem</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    60 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="ledova-kava"
+                    aria-label="Odebrat Ledovou kávu"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-ledova-kava" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="ledova-kava"
+                    aria-label="Přidat Ledovou kávu"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 6. Frappe -->
+              <div
+                class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
+                data-id="frappe"
+              >
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base font-extrabold text-espresso">Frappe</span>
+                    <span id="badge-frappe" class="hidden bg-caramel text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0×</span>
+                  </div>
+                  <p class="text-xs text-[#6E584B] mt-0.5">Káva s ledem, topping, zmrzlina, šlehačka, skořice</p>
+                  <span class="inline-block mt-1.5 text-xs font-extrabold text-espresso bg-creamDark px-2.5 py-0.5 rounded-lg">
+                    75 Kč
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    data-step="minus"
+                    data-id="frappe"
+                    aria-label="Odebrat Frappe"
+                    class="w-11 h-11 rounded-xl border-2 border-borderSoft bg-white text-espresso text-xl font-extrabold flex items-center justify-center hover:bg-creamDark active:scale-95 transition cursor-pointer"
+                  >−</button>
+                  <span id="qty-frappe" class="w-7 text-center text-lg font-extrabold text-espresso">0</span>
+                  <button
+                    type="button"
+                    data-step="plus"
+                    data-id="frappe"
+                    aria-label="Přidat Frappe"
+                    class="plus-btn w-11 h-11 rounded-xl bg-espresso text-white text-xl font-extrabold flex items-center justify-center hover:bg-espressoLight active:scale-95 transition cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <!-- 7. Kakao -->
               <div
                 class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
                 data-id="kakao"
@@ -402,7 +472,7 @@
                 </div>
               </div>
 
-              <!-- 6. Čaj -->
+              <!-- 8. Čaj -->
               <div
                 class="drink-card flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-borderSoft bg-cream/50 hover:bg-white transition-all cursor-pointer select-none"
                 data-id="caj"
@@ -807,6 +877,8 @@
       { id: 'americano', name: 'Americano', price: 50 },
       { id: 'cappuccino', name: 'Cappuccino', price: 55 },
       { id: 'latte-macchiato', name: 'Latte macchiato', price: 60 },
+      { id: 'ledova-kava', name: 'Ledová káva', price: 60 },
+      { id: 'frappe', name: 'Frappe', price: 75 },
       { id: 'kakao', name: 'Kakao', price: 50 },
       { id: 'caj', name: 'Čaj', price: 25 }
     ];
@@ -822,6 +894,8 @@
       'americano': 0,
       'cappuccino': 0,
       'latte-macchiato': 0,
+      'ledova-kava': 0,
+      'frappe': 0,
       'kakao': 0,
       'caj': 0
     };
@@ -1601,6 +1675,8 @@
         'Americano': 0,
         'Cappuccino': 0,
         'Latte macchiato': 0,
+        'Ledová káva': 0,
+        'Frappe': 0,
         'Kakao': 0,
         'Čaj': 0
       };
@@ -1852,6 +1928,8 @@
         'Americano': 0,
         'Cappuccino': 0,
         'Latte macchiato': 0,
+        'Ledová káva': 0,
+        'Frappe': 0,
         'Kakao': 0,
         'Čaj': 0
       };
