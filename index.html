@@ -824,8 +824,8 @@
 
   </main>
 
-  <!-- Vyskakovací promo okno při otevření stránky -->
-  <div id="promoModalBackdrop" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <!-- Vyskakovací promo okno (zobrazí se po 5 sekundách od otevření stránky) -->
+  <div id="promoModalBackdrop" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div id="promoModalCard" class="relative bg-white border border-borderSoft rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center">
       <button
         type="button"
@@ -927,7 +927,7 @@
       { id: 'skorice', name: 'Skořice', price: 5 }
     ];
 
-    // --- VYSKAKOVACÍ OKNO PŘI OTEVŘENÍ STRÁNKY ---
+    // --- VYSKAKOVACÍ OKNO PO 5 SEKUNDÁCH OD OTEVŘENÍ STRÁNKY ---
     const promoModalBackdrop = document.getElementById('promoModalBackdrop');
     const promoModalCard = document.getElementById('promoModalCard');
     const promoModalCloseX = document.getElementById('promoModalCloseX');
@@ -936,6 +936,10 @@
     function closePromoModal() {
       promoModalBackdrop.classList.add('hidden');
     }
+
+    setTimeout(() => {
+      promoModalBackdrop.classList.remove('hidden');
+    }, 5000);
 
     promoModalCloseX.addEventListener('click', closePromoModal);
     promoModalContinueBtn.addEventListener('click', closePromoModal);
